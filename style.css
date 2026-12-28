@@ -8,12 +8,15 @@
 body { position: relative; overflow-x: hidden; background: #31558b; color: var(--paper); font: 18px/1.6 ui-rounded, "SF Pro Rounded", "Avenir Next", "Segoe UI", system-ui, sans-serif; }
 canvas, img, .who, footer { image-rendering: pixelated; }
 
-/* Sky, then glints, then two banks of cloud that drift at their own pace */
+/* Sky, then glints, then three banks of cloud swaying at their own pace, with loose clouds blowing across between them */
 .backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .backdrop > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-#haze { animation: drift 26s ease-in-out infinite alternate; }
-#clouds { animation: drift 17s ease-in-out infinite alternate-reverse; }
-@keyframes drift { from { transform: translateX(-20px); } to { transform: translateX(20px); } }
+#far { animation: drift 58s -20s ease-in-out infinite alternate; }
+#haze { animation: drift 44s -9s ease-in-out infinite alternate; }
+#clouds { animation: drift 32s -16s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(calc(var(--sway, 40px) * -1)); } to { transform: translateX(var(--sway, 40px)); } }
+#loose canvas { position: absolute; left: 0; transform: translateX(var(--rest)); animation: cross var(--trip) var(--wait) linear infinite; }
+@keyframes cross { from { transform: translateX(-100%); } to { transform: translateX(var(--end)); } }
 .glint, .comet { position: absolute; height: auto; }
 .glint { animation: glint 6s steps(6) infinite; }
 @keyframes glint { 0%, 100% { opacity: .1; } 45%, 55% { opacity: 1; } }
@@ -49,7 +52,7 @@ section { display: grid; grid-template-columns: 1fr var(--beam) 1fr; align-items
 section:nth-of-type(even) .file { grid-area: 1 / 1; }
 
 .who { position: relative; z-index: 1; width: calc(var(--u) * 60); height: calc(var(--u) * 44); background: var(--art) 0 0 / 800% 100%; animation: kick var(--kick, .85s) steps(8) infinite, var(--way, bob) 7s var(--wait, 0s) infinite; }
-.swims { --way: swim; }
+.tugged { --way: tug; }
 .pedals { --way: pedal; }
 .sinks { --way: sink; }
 @keyframes kick { to { background-position-x: 114.2857%; } }
@@ -60,12 +63,12 @@ section:nth-of-type(even) .file { grid-area: 1 / 1; }
   45% { translate: calc(var(--u) * -2) calc(var(--u) * 6); animation-timing-function: ease-in-out; }
   72% { translate: calc(var(--u) * -4) calc(var(--u) * -5); animation-timing-function: ease-in-out; }
 }
-/* Bento gets nowhere sideways, Miso glides round so the tea stays put, Bob drops like a boss and is hauled back */
-@keyframes swim {
-  0%, 100% { translate: calc(var(--u) * -9) calc(var(--u) * 3); animation-timing-function: ease-in-out; }
-  25% { translate: 0 calc(var(--u) * -2); animation-timing-function: ease-in-out; }
-  50% { translate: calc(var(--u) * 8) calc(var(--u) * 2); animation-timing-function: ease-in-out; }
-  75% { translate: 0 calc(var(--u) * 6); animation-timing-function: ease-in-out; }
+/* Bento is hauled up by one foot, Miso glides round so the tea stays put, Bob drops like a boss and is hauled back */
+@keyframes tug {
+  0%, 100% { translate: 0 calc(var(--u) * 5); animation-timing-function: ease-out; }
+  30% { translate: 0 calc(var(--u) * -4); animation-timing-function: ease-in; }
+  38% { translate: 0 calc(var(--u) * -1); animation-timing-function: ease-out; }
+  70% { translate: 0 calc(var(--u) * -6); animation-timing-function: ease-in-out; }
 }
 @keyframes pedal {
   0%, 100% { translate: 0 calc(var(--u) * -5); animation-timing-function: linear; }

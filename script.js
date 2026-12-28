@@ -5,7 +5,7 @@ const $ = (q) => document.querySelector(q);
 
 const art = {};
 const names = ["ufo", "founder", "mug", "laptop", "boba",
-  "alice", "bento", "miso", "bob", "cat-lift", "cow-lift"];
+  "alice", "alice-held", "bento", "bento-held", "miso", "bob", "cat-lift", "cow-lift"];
 const loadArt = Promise.all(names.map((n) => new Promise((done) => { const img = new Image(); img.onload = img.onerror = done; img.src = `art/${n}.png`; art[n] = img; })));
 
 const dice = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -106,8 +106,8 @@ function buildOffice() {
 // A spot in the beam: across (-1 to 1) and down (0 to 1). Bob is too heavy to go all the way up, so Bob stays.
 const CAST = [
   { name: "bob", sheet: "bob", pace: 6, yell: "Synergyyyy!", at: [0.5, 0.25], stays: true },
-  { name: "alice", sheet: "alice", pace: 11, yell: "Not another rounddd!", at: [-0.5, 0.2] },
-  { name: "bento", sheet: "bento", pace: 10, yell: "It worked locallyyy!", at: [-0.62, 0.56] },
+  { name: "alice", sheet: "alice", held: "alice-held", pace: 5, yell: "Not another rounddd!", at: [-0.5, 0.2] },
+  { name: "bento", sheet: "bento", held: "bento-held", pace: 6, yell: "It worked locallyyy!", at: [-0.62, 0.56] },
   { name: "miso", sheet: "miso", pace: 7, yell: "My teaaaa!", at: [0.2, 0.62] },
   { name: "cow", sheet: "cow-lift", pace: 3, yell: "Moo. Moo.", at: [0.68, 0.92] },
   { name: "cat", sheet: "cat-lift", pace: 18, yell: "Nyaaargh!", at: [-0.6, 0.9] },
@@ -205,7 +205,8 @@ function paint(now) {
 
   for (const f of crew) {
     if (f.el) { if (f.wait > 0 || f.y < floor + 10) f.el.style.visibility = "hidden"; else { const w = f.el.offsetWidth / PX / 2 + 2; place(f.el, Math.max(w, Math.min(W - w, f.x)), f.y, 1 - f.stretch); } continue; }
-    const img = art[f.sheet];
+    // Some of them stop fighting once they are caught
+    const img = art[f.held && (f.state === "float" || f.state === "lift") ? f.held : f.sheet];
     if (f.wait > 0 || !img?.naturalWidth) continue;
     const w = f.person ? 60 : img.naturalWidth, h = img.naturalHeight, sx = f.person ? (Math.floor(now * (f.state === "run" ? 14 : f.pace) + f.phase * 3) % 8) * 60 : 0;
     v.save();
@@ -238,7 +239,7 @@ function paint(now) {
 
 // ---------- Sky: grid, planets, stars ----------
 
-const sky = $("#sky"), haze = $("#haze"), clouds = $("#clouds"), OVER = 12;
+const sky = $("#sky"), far = $("#far"), haze = $("#haze"), clouds = $("#clouds"), pines = $("#pines"), OVER = 36;
 
 function buildSky() {
   const page = document.body.getBoundingClientRect(), S = PX;
@@ -278,7 +279,7 @@ const NEAR = ["#eaf2ff", "#b9c8f0", "#93a3dc", "#7480c4"], MIDDLE = ["#8b9ad8", 
 // A shelf runs in from the edge of the page: stepped humps on top, a flat bottom, dithered in between
 function shelf(R, side, w, tip, base, tall, tones, r) {
   const STEP = 3, X = (x, n) => OVER + (side ? w - x - n : x), humps = [];
-  for (let x = -8; x < tip - tall * 0.5; x += tall * (0.7 + r() * 0.5)) humps.push([x, tall * (0.75 + r() * 0.55), tall * (0.55 + r() * 0.45)]);
+  for (let x = -OVER; x < tip - tall * 0.5; x += tall * (0.7 + r() * 0.5)) humps.push([x, tall * (0.75 + r() * 0.55), tall * (0.55 + r() * 0.45)]);
   humps.push([tip - tall * 0.75, tall * 0.75, tall * 0.42]);
   const top = (x) => { let up = 0; for (const [cx, hw, hh] of humps) { const d = Math.abs(x - cx) / hw; if (d < 1) up = Math.max(up, hh * Math.sqrt(1 - d * d)); } return Math.round(up / STEP) * STEP; };
   for (let x = -OVER; x < tip; x += STEP) {
@@ -299,8 +300,38 @@ function shelf(R, side, w, tip, base, tall, tones, r) {
   return top;
 }
 
+// A cloud with no edge to hold on to, small enough to blow right across the page
+function looseCloud(wide, tall, tones, r) {
+  const k = document.createElement("canvas"), STEP = 3;
+  k.width = wide; k.height = tall + 6;
+  const { R } = kit(k.getContext("2d")), humps = [0.24, 0.5, 0.76].map((at, i) => [wide * at, wide * (0.2 + r() * 0.05), tall * (i === 1 ? 1 : 0.45 + r() * 0.3)]);
+  const top = (x) => { let up = 0; for (const [cx, hw, hh] of humps) { const d = Math.abs(x - cx) / hw; if (d < 1) up = Math.max(up, hh * Math.sqrt(1 - d * d)); } return Math.round(up / STEP) * STEP; };
+  for (let x = 0; x < wide; x += STEP) {
+    const up = top(x + 1);
+    if (!up) continue;
+    R(tones[1], x, tall - up, STEP, up);
+    for (let q = 0; q < Math.min(up, tall * 0.35); q++) for (let n = 0; n < STEP; n++) if (q < tall * 0.15 || (x + n + q) % 2 === 0) R(tones[2], x + n, tall - 1 - q, 1, 1);
+    R(tones[0], x, tall - up, STEP, 2);
+  }
+  R(tones[3], wide * 0.1, tall, wide * 0.78, 2);
+  R(tones[3], wide * 0.28, tall + 3, wide * 0.4, 1);
+  return k;
+}
+
+function buildLoose(w, to) {
+  const r = dice(19), small = w < 160 ? 0.7 : 1, sky = to - floor - 90, every = small < 1 ? 105 : 78, all = [];
+  for (let i = 0, yy = floor + 70; yy < floor + 70 + sky; i++, yy += every * (0.8 + r() * 0.4)) {
+    const k = looseCloud(Math.round((38 + r() * 34) * small), Math.round((11 + r() * 6) * small), i % 2 ? MIDDLE : FAR, r), trip = 70 + r() * 50;
+    k.style.cssText = `top:${Math.round(yy) * PX}px;width:${k.width * PX}px;height:${k.height * PX}px;--end:${w * PX}px;--rest:${Math.round(r() * w * 0.8) * PX}px;--trip:${trip}s;--wait:${-r() * trip}s`;
+    all.push(k);
+  }
+  $("#loose").replaceChildren(...all);
+}
+
 function buildClouds(w, h, to, y) {
-  for (const k of [haze, clouds]) { k.width = w + OVER * 2; k.height = h; k.style.width = `${(w + OVER * 2) * PX}px`; k.style.left = `${-OVER * PX}px`; }
+  pines.width = w; pines.height = h;
+  buildLoose(w, to);
+  for (const k of [far, haze, clouds]) { k.width = w + OVER * 2; k.height = h; k.style.width = `${(w + OVER * 2) * PX}px`; k.style.left = `${-OVER * PX}px`; }
   const col = mid - halfMax(), rows = [...document.querySelectorAll("section:not(.ground)")].map((el, i) => ({ top: y(el, "top"), end: y(el, "bottom"), words: i % 2 ? 0 : 1 }));
   const narrow = col < 30, ground = y($(".ground"), "top");
   // How far a bank reaches in from its edge: low behind a window, high across from one
@@ -318,7 +349,8 @@ function buildClouds(w, h, to, y) {
       if (tip > 8) shelf(R, side, w, Math.round(tip), Math.round(yy), (13 + r() * 9) * size, tones, r);
     }
   };
-  layer(haze, FAR, narrow ? 7 : 24, 5, floor + 52, 30);
+  $(".backdrop").style.setProperty("--sway", `${Math.round(Math.min(18, Math.max(6, col * 0.16))) * PX}px`);
+  layer(far, FAR, narrow ? 7 : 24, 5, floor + 52, 30);
   layer(haze, MIDDLE, narrow ? 3 : 8, 23, floor + 76, 40);
   layer(clouds, NEAR, narrow ? -2 : -12, 41, floor + 104, 62);
   // Office furniture that found something soft, one lot across from each window
@@ -335,8 +367,8 @@ function buildClouds(w, h, to, y) {
     });
   }
   // Pines on the last hill, between the banks
-  const { R } = kit(clouds.getContext("2d")), r = dice(3);
-  for (let x = 4; x < w; x += 6 + Math.floor(r() * 9)) if (Math.abs(x - mid) > halfMax() + 6) { const tall = 12 + Math.floor(r() * 24); for (let i = 0; i < tall; i++) { const hw = Math.floor((i % 6) * 0.7 + i / 5); R(i % 6 > 3 ? "#28346c" : "#33427e", OVER + x - hw, to + 4 - tall + i, hw * 2 + 1, 1); } }
+  const { R } = kit(pines.getContext("2d")), r = dice(3);
+  for (let x = 4; x < w; x += 6 + Math.floor(r() * 9)) if (Math.abs(x - mid) > halfMax() + 6) { const tall = 12 + Math.floor(r() * 24); for (let i = 0; i < tall; i++) { const hw = Math.floor((i % 6) * 0.7 + i / 5); R(i % 6 > 3 ? "#28346c" : "#33427e", x - hw, to + 4 - tall + i, hw * 2 + 1, 1); } }
 }
 
 // ---------- Glints and shooting stars ----------
