@@ -4,24 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beamnapped</title>
-<meta name="description" content="An alien cat on a tiny UFO that slurps up annoying work messages.">
+<meta name="description" content="An alien cat is abducting this entire office. Meet the poor designer, the engineer, the bubble tea PM, Bob, and two pets nobody owns.">
+<meta property="og:title" content="Beamnapped">
+<meta property="og:description" content="An alien cat is abducting this entire office.">
+<meta property="og:image" content="https://ralinzain-star.github.io/beamnapped/art/poster.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
-<style>
-:root { color-scheme: light dark; --bg: light-dark(#ffffff, #1d101e); --ink: light-dark(#1d1c1d, #f3ecf4); --head: light-dark(#3f0e40, #e6cfe8); }
-:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 "Avenir Next", "Segoe UI", Roboto, sans-serif; }
-main { max-width: 640px; margin: 0 auto; padding: 48px 20px 72px; }
-h1 { margin: 0 0 4px; font-size: 34px; line-height: 1.1; color: var(--head); }
-h2 { margin: 32px 0 6px; font-size: 20px; color: var(--head); }
-p { margin: 0 0 12px; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="night" aria-hidden="true"></canvas>
+
+<header>
+  <h1><img src="art/title.png" alt="Beamnapped" class="word"></h1>
+  <p>An alien cat is abducting this entire office. So far, nobody has filed a complaint.</p>
+  <p class="hint">Poke anyone. They scream.</p>
+  <div class="ufo" id="ufo" role="img" aria-label="A green alien cat riding a flying saucer"></div>
+</header>
+
 <main>
-<img src="icon.png" width="128" height="128" alt="" style="image-rendering:pixelated">
-<h1>Beamnapped</h1>
-<p>An alien cat on a tiny UFO that slurps up every annoying work message. A Chrome extension.</p>
-<p><a href="privacy/">Privacy policy</a></p>
+  <section>
+    <div class="lifted">
+      <img class="prop" src="art/card-pop.png" alt="Can it pop more?" style="--x:-27;--y:-17;--d:0s">
+      <img class="prop" src="art/card-logo.png" alt="Make the logo bigger" style="--x:16;--y:25;--d:-1.6s">
+      <img class="prop" src="art/mug.png" alt="" style="--x:27;--y:-14;--d:-.8s">
+      <img class="prop" src="art/cursor.png" alt="" style="--x:-25;--y:6;--d:-2.4s">
+      <button class="who" style="--art:url(art/cap.png)" data-scream="Not another rounddd!" aria-label="Poke Cap"></button>
+    </div>
+    <div class="file">
+      <h2><img src="art/name-cap.png" alt="Cap" class="word"></h2>
+      <p class="job">The poor designer</p>
+      <p>Version 47 of the button looks exactly like version 2. Everyone agrees it finally pops. Cap has not seen the sun since the rebrand.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="lifted">
+      <img class="prop" src="art/card-done.png" alt="Is it done yet?" style="--x:26;--y:-19;--d:-1s">
+      <img class="prop" src="art/card-small.png" alt="Small request" style="--x:-21;--y:23;--d:-2.2s">
+      <img class="prop" src="art/laptop.png" alt="" style="--x:-28;--y:-9;--d:-.4s">
+      <button class="who" style="--art:url(art/bento.png)" data-scream="It worked locallyyy!" aria-label="Poke Bento"></button>
+    </div>
+    <div class="file">
+      <h2><img src="art/name-bento.png" alt="Bento" class="word"></h2>
+      <p class="job">The engineer</p>
+      <p>Said “quick fix” in March. The headphones are on, but nothing is playing. It works on Bento’s machine, so everyone is moving in to Bento’s machine.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="lifted">
+      <img class="prop" src="art/boba.png" alt="" style="--x:-31;--y:-13;--d:-.6s">
+      <img class="prop" src="art/boba.png" alt="" style="--x:30;--y:3;--d:-1.9s">
+      <img class="prop" src="art/boba.png" alt="" style="--x:-24;--y:14;--d:-2.7s">
+      <img class="prop" src="art/boba.png" alt="" style="--x:33;--y:-15;--d:-1.2s">
+      <img class="prop" src="art/card-eta.png" alt="New deadline!" style="--x:19;--y:25;--d:-3s">
+      <button class="who" style="--art:url(art/miso.png)" data-scream="My teaaaa!" aria-label="Poke Miso"></button>
+    </div>
+    <div class="file">
+      <h2><img src="art/name-miso.png" alt="Miso" class="word"></h2>
+      <p class="job">The PM, plus bubble tea</p>
+      <p>Nobody has ever seen Miso without a bubble tea. Nobody has seen Miso buy one either. Every deadline moves. The tea does not.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="lifted">
+      <img class="prop" src="art/card-minute.png" alt="Got a minute?" style="--x:-22;--y:-23;--d:-.3s">
+      <img class="prop" src="art/card-circle.png" alt="Circle back" style="--x:21;--y:24;--d:-1.5s">
+      <button class="who" style="--art:url(art/bob.png)" data-scream="Synergyyyy!" aria-label="Poke Bob"></button>
+    </div>
+    <div class="file">
+      <h2><img src="art/name-bob.png" alt="Bob" class="word"></h2>
+      <p class="job">The boss. Mr. Grubb to you.</p>
+      <p>Opens every meeting with “quick one” and closes it after lunch. The briefcase has never been opened. People suspect a second, smaller briefcase.</p>
+    </div>
+  </section>
+
+  <section class="ground">
+    <div class="file">
+      <h2><img src="art/name-pets.png" alt="Whose pets?" class="word"></h2>
+      <p>A cat and a cow live in this office. Nobody adopted them. HR sent one email about it, and the cow replied all.</p>
+    </div>
+    <div class="pets" id="pets">
+      <button class="who pet" style="--art:url(art/cow.png)" data-scream="Moo. Moo." aria-label="Poke the cow"></button>
+      <button class="who pet" style="--art:url(art/cat.png)" data-scream="Nyaaargh!" aria-label="Poke the cat"></button>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <p>Beamnapped is a toy for Chrome. Coming soon to the Chrome Web Store.</p>
+  <p><a href="privacy/">Privacy policy</a></p>
+</footer>
+<script src="script.js"></script>
 </body>
 </html>

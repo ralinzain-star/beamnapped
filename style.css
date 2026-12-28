@@ -1,0 +1,62 @@
+/* --u is one art pixel. All art is drawn small and scaled up by it. */
+:root { --u: 6px; --beam: 480px; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+body { position: relative; overflow-x: hidden; background: #2a0a3a; color: #fff; font: 17px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+#night { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+#night, img, .ufo, .who, footer { image-rendering: pixelated; }
+
+header { display: grid; justify-items: center; gap: 12px; padding: 72px 24px 0; text-align: center; }
+header p { max-width: 46ch; }
+.hint { color: #7ff0ea; }
+.word { display: block; width: auto; max-width: 100%; object-fit: contain; height: calc(var(--u) * 8); }
+h1 { width: 100%; }
+h1 .word { margin: 0 auto; height: calc(var(--u) * 14); }
+.ufo { width: calc(var(--u) * 66); height: calc(var(--u) * 34); margin-top: 36px; background: url(art/ufo.png) 0 0 / 400% 100%; animation: ufo 1.6s steps(4) infinite; }
+@keyframes ufo { to { background-position-x: 133.333%; } }
+
+section { display: grid; grid-template-columns: 1fr var(--beam) 1fr; align-items: center; column-gap: 40px; max-width: 1240px; min-height: 460px; margin: 0 auto; padding: 0 32px; }
+.lifted { grid-area: 1 / 2; position: relative; height: calc(var(--u) * 58); display: grid; place-items: center; }
+.file { grid-area: 1 / 3; }
+section:nth-child(even) .file { grid-area: 1 / 1; }
+.job { margin: 10px 0 8px; font-weight: 700; color: #ffd9a0; }
+
+.who { position: relative; width: calc(var(--u) * 60); height: calc(var(--u) * 44); padding: 0; border: 0; color: inherit; font: inherit; cursor: pointer; background: var(--art) 0 0 / 200% 100%; animation: kick .4s steps(2) infinite, float 4s ease-in-out infinite; transition: scale .35s steps(4); }
+.who:focus-visible { outline: 4px solid #ffd9a0; outline-offset: -4px; }
+.who.big { scale: 1.35; z-index: 3; }
+@keyframes kick { to { background-position-x: 200%; } }
+@keyframes float { 50% { translate: 0 calc(var(--u) * -3); } }
+
+.prop { position: absolute; left: 50%; top: 50%; zoom: 1; transform: translate(calc(-50% + var(--x) * var(--u)), calc(-50% + var(--y) * var(--u))); animation: float 4.6s ease-in-out var(--d) infinite; pointer-events: none; }
+.prop[src*="card"] { z-index: 2; }
+
+.say { position: absolute; left: 50%; bottom: calc(100% - var(--u) * 5); transform: translateX(-50%); padding: 4px 12px; background: #fff; color: #10141c; font-size: 16px; font-weight: 700; text-transform: uppercase; white-space: nowrap; box-shadow: 0 -4px #10141c, 0 4px #10141c, -4px 0 #10141c, 4px 0 #10141c; }
+
+.ground { display: block; padding-top: 72px; min-height: 0; }
+.ground .file { max-width: 560px; margin: 0 auto; text-align: center; display: grid; justify-items: center; gap: 14px; padding: 20px 24px; background: #2a0a3a; }
+.pets { display: flex; justify-content: center; margin-top: 56px; margin-bottom: calc(var(--u) * -9); position: relative; z-index: 1; }
+.pet { background-size: 400% 100%; animation: pet 3s steps(4) infinite; }
+.pet .say { bottom: calc(100% - var(--u) * 12); }
+@keyframes pet { to { background-position-x: 133.333%; } }
+
+footer { padding: calc(var(--u) * 22 + 28px) 24px 40px; text-align: center; background: url(art/meadow.png) center top / calc(var(--u) * 480) calc(var(--u) * 22) repeat-x, linear-gradient(#0000 calc(var(--u) * 16), #2b2a1c 0); }
+footer a { color: #ffd9a0; display: inline-block; padding: 8px; }
+
+@media (max-width: 1080px) {
+  :root { --u: 5px; --beam: 400px; }
+  section { display: grid; grid-template-columns: 1fr; justify-items: center; padding: 32px 20px; gap: 0; }
+  .lifted, .file, section:nth-child(even) .file { grid-area: auto; }
+  .lifted { width: 100%; }
+  .file { max-width: 480px; padding: 20px 22px; background: #2a0a3a; }
+}
+@media (max-width: 520px) {
+  :root { --u: 4px; --beam: 300px; }
+  body { font-size: 16px; }
+  header { padding-top: 44px; }
+  h1 .word { width: 100%; height: auto; }
+  .lifted .prop[src*="card"] { --u: 3.6px; }
+  .pets { --u: 3px; }
+  .ground .pets { margin-bottom: -36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, .who, .ufo, .pet { animation: none !important; transition: none !important; }
+}
