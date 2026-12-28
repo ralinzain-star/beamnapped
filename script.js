@@ -4,8 +4,8 @@ const $ = (q) => document.querySelector(q);
 // ---------- Art ----------
 
 const art = {};
-const names = ["ufo", "founder", "mug", "laptop", "boba",
-  "alice", "alice-held", "bento", "bento-held", "miso", "bob", "cat-lift", "cow-lift"];
+const names = ["ufo", "founder", "mug", "laptop",
+  "alice", "bento", "miso", "bob", "cat-lift", "cow-lift"];
 const loadArt = Promise.all(names.map((n) => new Promise((done) => { const img = new Image(); img.onload = img.onerror = done; img.src = `art/${n}.png`; art[n] = img; })));
 
 const dice = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -57,9 +57,11 @@ function buildOffice() {
   const box = scene.getBoundingClientRect();
   PX = box.width < 560 ? 3 : 4;
   W = view.width = back.width = Math.ceil(box.width / PX);
-  H = view.height = back.height = Math.ceil(box.height / PX);
   mid = W / 2;
   floor = Math.ceil(($(".intro").getBoundingClientRect().bottom - box.top) / PX) + 42;
+  // Just deep enough for the beam to reach its full width, so the first file comes soon
+  H = view.height = back.height = floor + 104;
+  scene.style.height = `${H * PX}px`;
   hole = Math.min(54, mid - 10);
   const c = back.getContext("2d"), k = kit(c), { R } = k, r = dice(13);
   labels.querySelectorAll(".sign").forEach((el) => el.remove());
@@ -101,34 +103,24 @@ function buildOffice() {
   }
 }
 
-// ---------- Everyone in the beam ----------
+// ---------- Everyone who falls ----------
 
-// A spot in the beam: across (-1 to 1) and down (0 to 1). There is one of everybody: they fall once, then hang here until the reader reaches their file.
+// There is one of everybody. They stand in the office, then fall straight down to their own file.
 const CAST = [
-  { name: "bob", sheet: "bob", pace: 6, yell: "Synergyyyy!", at: [0.5, 0.25] },
-  { name: "alice", sheet: "alice", held: "alice-held", pace: 5, yell: "Not another rounddd!", at: [-0.5, 0.2] },
-  { name: "bento", sheet: "bento", held: "bento-held", pace: 6, yell: "It worked locallyyy!", at: [-0.62, 0.56] },
-  { name: "miso", sheet: "miso", pace: 7, yell: "My teaaaa!", at: [0.2, 0.62] },
-  { name: "cow", sheet: "cow-lift", pace: 3, yell: "Moo. Moo.", at: [0.68, 0.92] },
-  { name: "cat", sheet: "cat-lift", pace: 18, yell: "Nyaaargh!", at: [-0.6, 0.9] },
+  { name: "bob", sheet: "bob", pace: 6 }, { name: "alice", sheet: "alice", pace: 11 }, { name: "bento", sheet: "bento", pace: 10 },
+  { name: "miso", sheet: "miso", pace: 7 }, { name: "cow", sheet: "cow-lift", pace: 5 }, { name: "cat", sheet: "cat-lift", pace: 18 },
 ];
-const THINGS = [
-  { sheet: "mug", at: [1.3, 0.3] }, { sheet: "laptop", at: [-1.15, 0.3] }, { sheet: "boba", at: [1.1, 0.62] },
-  { card: "Can it pop more?", tone: "pop", at: [-2.5, 0.12] }, { card: "Is it done yet?", tone: "done", at: [2.1, 0.4] }, { card: "Got a minute?", tone: "minute", at: [-1.9, 0.72] },
-];
+// Loose things the saucer picks up. A spot in the beam: across (-1 to 1) and down (0 to 1).
+const THINGS = [{ sheet: "mug", at: [0.62, 0.1] }, { sheet: "laptop", at: [-0.6, 0.55] }];
 const ship = { x: 0, y: 0, home: 0, bump: 0 };
 let crew = [], sparks = [];
 // Seconds since the page opened. The floor holds for a moment, then it does not.
 const CRACK = 0.7;
 let act = calm ? Infinity : 0;
 
-const label = (cls, text = "") => { const el = document.createElement("span"); el.className = cls; el.textContent = text; el.style.visibility = "hidden"; labels.append(el); return el; };
-const shout = label("say");
-for (const f of THINGS) if (f.card) f.el = label(`card ${f.tone}`, f.card);
-
 const halfMax = () => Math.min(60, mid - 15);
 // How wide the beam is at a height
-const half = (y) => Math.min(halfMax(), 12 + Math.max(0, y - (floor + 46)) * 0.62);
+const half = (y) => Math.min(halfMax(), 12 + Math.max(0, y - (floor + 46)) * 0.9);
 const spot = (f) => { const top = floor + 68, y = top + (H - 20 - top) * f.at[1]; return [ship.home + f.at[0] * half(y) * 0.8, y]; };
 
 function start() {
@@ -136,17 +128,14 @@ function start() {
   ship.y = floor + 40;
   sparks = [];
   ship.home = mid;
-  // The page opens on the whole office standing where the hole is about to be.
-  // Later rebuilds, such as turning a phone, skip straight to everyone in the beam.
-  if (act > CRACK + 2.5) act = Infinity; else act = 0;
-  const people = CAST.map((f) => f.name), room = Math.min(hole * 2 - 22, W - 34);
+  // The page opens on the whole office standing where the hole is about to be. Rebuilds after that, such as turning a phone, do not repeat it.
+  const fresh = act < CRACK, room = Math.min(hole * 2 - 22, W - 34);
+  if (fresh) act = 0;
   crew = [...THINGS, ...CAST].map((f, i) => {
-    const [x, y] = spot(f), n = people.indexOf(f.name);
-    const g = { ...f, person: Boolean(f.name), state: "float", x, y, vy: 0, age: 0, beat: 1.5 + (i % 4) * 0.22, phase: i * 1.7, hold: 5 + ((i * 5) % 12) * 1.4, stretch: 0, wait: 0 };
-    if (act === 0) Object.assign(g, { state: "stand", late: ((i * 7) % 5) * 0.05, x: mid + (n < 0 ? ((i * 0.37) % 1) - 0.5 : n / (people.length - 1) - 0.5) * room, y: floor - (n < 0 ? 5 : 18) });
-    // After a rebuild, whoever already went down stays down. Without motion everyone starts at their file.
-    g.away = Boolean(g.person && (calm || (act && slots[g.name] && !slots[g.name].el.classList.contains("gone"))));
-    if (act === 0) slots[f.name]?.el.classList.add("gone");
+    const n = i - THINGS.length, [x, y] = f.at ? spot(f) : [mid, H];
+    const g = { ...f, person: Boolean(f.name), away: Boolean(f.name) && !fresh, state: "float", x, y, vy: 0, age: 0, beat: 1.5 + (i % 4) * 0.22, phase: i * 1.7, hold: 5 + ((i * 5) % 12) * 1.4, stretch: 0, wait: 0 };
+    if (fresh) Object.assign(g, { state: "stand", late: ((i * 7) % 5) * 0.05, x: mid + (n < 0 ? ((i * 0.37) % 1) - 0.5 : n / (CAST.length - 1) - 0.5) * room, y: floor - (n < 0 ? 5 : 18) });
+    if (fresh && f.name) slots[f.name].el.classList.add("gone");
     return g;
   });
 }
@@ -157,7 +146,7 @@ function leave(f) {
   Object.assign(f, { dir, glide: false, state: "fall", x: mid - dir * (hole - 14), y: floor - 6, vy: 0, spin: 0.5 + Math.random() * 0.3, age: 0, stretch: 0, hold: 9 + Math.random() * 10 });
 }
 
-// ---------- From the beam down to their own file ----------
+// ---------- From the office down to their own file ----------
 
 const slots = Object.fromEntries([...document.querySelectorAll(".who")].map((el) => [el.getAttribute("aria-label").split(" ").pop().toLowerCase(), { el }]));
 function measureSlots() {
@@ -166,36 +155,33 @@ function measureSlots() {
     for (let el = slot.el; el; el = el.offsetParent) { slot.x += el.offsetLeft; slot.y += el.offsetTop; }
   }
 }
-function handOver() {
-  if (act < CRACK + 2.6) return;
-  const box = scene.getBoundingClientRect(), left = box.left + scrollX, top = box.top + scrollY;
-  for (const f of crew) {
-    const slot = slots[f.name];
-    if (!slot) continue;
-    const line = slot.y - scrollY;
-    if (!f.away && line < innerHeight * 0.82) {
-      // Same person, same place on screen, now falling to their file
-      f.away = true;
-      slot.el.classList.remove("gone");
-      const dx = left + f.x * PX - slot.x, dy = Math.max(top + f.y * PX, scrollY - 120) - slot.y, pet = slot.el.classList.contains("pet");
-      if (dy < 0) slot.el.animate([
-        { transform: `translate(${dx}px, ${dy}px)`, easing: "cubic-bezier(.4, 0, .8, .7)" },
-        { transform: `translate(0, ${pet ? 0 : 26}px)`, offset: 0.72, easing: "ease-out" },
-        { transform: `translate(0, ${pet ? -14 : -8}px)`, offset: 0.86, easing: "ease-in" },
-        { transform: "none" },
-      ], { duration: Math.min(1500, 700 + Math.abs(dy) * 0.7) });
-    } else if (f.away && line > innerHeight + slot.el.offsetHeight) {
-      // Their file has left the bottom of the screen, so they float back up into the beam
-      slot.el.classList.add("gone");
-      Object.assign(f, { away: false, state: "float", x: mid, y: H + 30, vy: 0, age: 0 });
-    }
+// The same person at the same place on screen, from now on a page element, so they can leave the picture and keep falling
+function drop(f) {
+  f.away = true;
+  const { el, x, y } = slots[f.name], box = scene.getBoundingClientRect(), pet = el.classList.contains("pet"), art = el.style.getPropertyValue("--art");
+  const dx = box.left + scrollX + f.x * PX - x, dy = box.top + scrollY + f.y * PX - y, size = (PX * 60) / el.offsetWidth;
+  const PULL = 1300, TOP = 1000, spin = (0.34 + ((f.phase * 3) % 1) * 0.22) * (dx > 0 ? -1 : 1);
+  const fallen = (t) => (t < TOP / PULL ? (PULL * t * t) / 2 : TOP * t - (TOP * TOP) / PULL / 2);
+  let land = 0;
+  while (fallen(land) < -dy) land += 0.01;
+  const whole = land + 0.6, frames = [], n = Math.ceil(whole * 30), turns = Math.max(1, Math.round(land / Math.abs(spin) / 4)) * 4;
+  for (let i = 0; i <= n; i++) {
+    const t = (i / n) * whole, p = Math.min(1, t / land), after = Math.max(0, t - land) / 0.6;
+    // In the air they sink a little and come back up. On the grass they bounce.
+    const settle = Math.sin(after * Math.PI * 2) * (1 - after) * (pet ? 0 : 26) - (pet ? Math.sin(after * Math.PI) * 16 : 0);
+    frames.push({ transform: `translate(${(dx * (1 - p * p * (3 - 2 * p))).toFixed(1)}px, ${(t < land ? dy + fallen(t) : settle).toFixed(1)}px) rotate(${Math.floor(p * turns) * 90 * Math.sign(spin)}deg) scale(${(size + (1 - size) * p).toFixed(3)})` });
   }
+  el.style.setProperty("--art", `url(art/${f.sheet}.png)`);
+  el.classList.remove("gone"); el.classList.add("falling");
+  const caught = () => { el.style.setProperty("--art", art); el.classList.remove("falling"); };
+  setTimeout(caught, land * 1000);
+  el.animate(frames, { duration: whole * 1000 });
 }
 
 function step(dt, now) {
   const before = act;
   act += dt;
-  // The saucer hurries in from the side to catch them
+  // The saucer hurries in from the side
   const near = Math.max(0, Math.min(1, (act - CRACK - 0.15) / 1.2));
   ship.home = mid + Math.sin(now * 0.6) * 3;
   ship.x = ship.home + (1 - near) ** 3 * (mid + 40);
@@ -206,9 +192,10 @@ function step(dt, now) {
     if (f.away) continue;
     if (f.wait > 0) { f.wait -= dt; if (f.wait <= 0) leave(f); continue; }
     f.age += dt;
+    if (f.person) { if (act > CRACK + f.late) drop(f); continue; }
     const [sx, sy] = spot(f);
     if (f.state === "stand") {
-      if (act > CRACK + f.late) Object.assign(f, { state: "fall", vy: 0, age: 0, dir: f.at[0] < 0 ? -1 : 1, spin: 0.45 + ((f.phase * 3) % 1) * 0.3, glide: true });
+      if (act > CRACK + f.late) Object.assign(f, { state: "fall", vy: 0, age: 0, dir: f.at[0] < 0 ? -1 : 1, spin: 0.5, glide: true });
     } else if (f.state === "fall") {
       f.vy = Math.min(78, f.vy + 95 * dt);
       f.y += f.vy * dt;
@@ -217,12 +204,12 @@ function step(dt, now) {
       if (f.y > sy - 6) { f.state = "float"; f.age = 0; }
     } else if (f.state === "float") {
       // Up, down, up, down, going nowhere
-      const y = sy + Math.sin(now * f.beat + f.phase) * (f.name === "bob" ? 12 : f.person ? 9 : 5);
+      const y = sy + Math.sin(now * f.beat + f.phase) * 5;
       f.vy += ((y - f.y) * 20 - f.vy * 5) * dt;
       f.y += f.vy * dt;
       f.x += (sx + Math.sin(now * 0.9 + f.phase) * 5 - f.x) * Math.min(1, dt * 2.2);
       // One thing at a time goes all the way up
-      if (!f.person && f.age > f.hold && !crew.some((o) => o.state === "lift" && !(o.wait > 0))) { f.state = "lift"; f.vy = 20; }
+      if (f.age > f.hold && !crew.some((o) => o.state === "lift" && !(o.wait > 0))) { f.state = "lift"; f.vy = 20; }
     } else {
       f.vy = Math.max(-100, f.vy - 110 * dt);
       f.y += f.vy * dt;
@@ -234,8 +221,6 @@ function step(dt, now) {
   for (const b of sparks) { b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 90 * dt; }
   sparks = sparks.filter((b) => b.life > 0);
 }
-
-const place = (el, x, y, size = 1) => { el.style.visibility = "visible"; el.style.transform = `translate(${(x * PX).toFixed(1)}px, ${(y * PX).toFixed(1)}px) translate(-50%, -50%) scale(${size.toFixed(2)})`; };
 
 function paint(now) {
   const { R } = kit(v);
@@ -261,6 +246,7 @@ function paint(now) {
   // Beam
   const power = Math.max(0, Math.min(1, (act - CRACK - 0.9) / 0.4));
   v.globalAlpha = power;
+  ray.style.opacity = power;
   const top = Math.round(ship.y) + 6;
   for (let y = top; y < H; y++) {
     const f = Math.floor(((y - top) / (H - top)) * 10) / 10, h = Math.round(half(y));
@@ -271,9 +257,7 @@ function paint(now) {
 
   for (const f of crew) {
     if (f.away) continue;
-    if (f.el) { if (f.wait > 0 || f.y < floor + 10) f.el.style.visibility = "hidden"; else { const w = f.el.offsetWidth / PX / 2 + 2; place(f.el, Math.max(w, Math.min(W - w, f.x)), f.y, 1 - f.stretch); } continue; }
-    // Some of them stop fighting once they are caught
-    const img = art[f.held && f.state === "float" ? f.held : f.sheet];
+    const img = art[f.sheet];
     if (f.wait > 0 || !img?.naturalWidth) continue;
     const w = f.person ? 60 : img.naturalWidth, h = img.naturalHeight, sx = f.person ? (Math.floor(now * f.pace + f.phase * 3) % 8) * 60 : 0;
     v.save();
@@ -282,9 +266,6 @@ function paint(now) {
       if (f.vy > 30) for (let i = 0; i < 3; i++) R("rgba(255,255,255,.4)", -8 + i * 8, -34 - ((i * 7 + Math.floor(now * 20)) % 9), 1, 7);
       v.rotate((Math.floor(f.age / f.spin) % 4) * (Math.PI / 2) * (f.dir || 1));
     } else if (f.state === "lift") v.scale(1 - f.stretch * 0.45, 1 + f.stretch * 0.7);
-    // The cow turns over slowly and does not mind. The cat cannot decide which way is out.
-    else if (f.name === "cow" && f.state === "float") v.rotate((Math.floor(now / 1.6) % 4) * (Math.PI / 2));
-    else if (f.name === "cat" && f.state === "float" && Math.floor(now / 0.9) % 2) v.scale(-1, 1);
     v.drawImage(img, sx, 0, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
     v.restore();
   }
@@ -294,18 +275,11 @@ function paint(now) {
   v.drawImage(art.ufo, frame * 66, 0, 66, 34, Math.round(ship.x) - 33, Math.round(ship.y - Math.sin(ship.bump * Math.PI) * 4) - 26, 66, 34);
   for (const b of sparks) R(b.color, b.x, b.y, 1, 1);
 
-  // They take turns shouting
-  const people = crew.filter((f) => f.person && !f.away), turn = now / 3.2, who = people[Math.floor(turn) % people.length];
-  if (who && turn % 1 < 0.7 && who.state === "float" && !(who.wait > 0)) {
-    if (shout.textContent !== who.yell) shout.textContent = who.yell;
-    const w = shout.offsetWidth / PX / 2 + 3;
-    place(shout, Math.max(w, Math.min(W - w, who.x)), who.y - 25);
-  } else shout.style.visibility = "hidden";
 }
 
 // ---------- Sky: grid, planets, stars ----------
 
-const sky = $("#sky"), far = $("#far"), haze = $("#haze"), clouds = $("#clouds"), pines = $("#pines"), OVER = 36;
+const sky = $("#sky"), ray = $("#ray"), far = $("#far"), haze = $("#haze"), clouds = $("#clouds"), pines = $("#pines"), OVER = 36;
 
 function buildSky() {
   const page = document.body.getBoundingClientRect(), S = PX;
@@ -329,10 +303,12 @@ function buildSky() {
 
   // The beam goes on down to the grass, softer the further it gets
   const bw = halfMax(), m = Math.round(w / 2);
+  ray.width = w; ray.height = h;
+  const { R: L } = kit(ray.getContext("2d"));
   for (let i = from; i < to; i++) {
     const f = Math.floor(((i - from) / (to - from)) * 16) / 16;
-    R(`rgba(184,222,250,${0.32 - f * 0.19})`, m - bw, i, bw * 2, 1);
-    R(`rgba(230,244,255,${0.2 - f * 0.12})`, m - bw, i, 1, 1); R(`rgba(230,244,255,${0.2 - f * 0.12})`, m + bw - 1, i, 1, 1);
+    L(`rgba(184,222,250,${0.32 - f * 0.19})`, m - bw, i, bw * 2, 1);
+    L(`rgba(230,244,255,${0.2 - f * 0.12})`, m - bw, i, 1, 1); L(`rgba(230,244,255,${0.2 - f * 0.12})`, m + bw - 1, i, 1, 1);
   }
   buildClouds(w, h, to, y);
 }
@@ -469,8 +445,8 @@ loadArt.then(() => {
   requestAnimationFrame(function tick(ms) {
     const dt = Math.min(0.05, (ms - last) / 1000);
     last = ms;
-    handOver();
-    if (seen) { clock += dt; step(dt, clock); paint(clock); }
+    // Opened halfway down the page, the floor still has to break
+    if (seen || act < CRACK + 0.5) { clock += dt; step(dt, clock); paint(clock); }
     requestAnimationFrame(tick);
   });
 });
