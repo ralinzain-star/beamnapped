@@ -6,7 +6,7 @@ Alice only wanted to send Bob a message. There was a cat in the middle. Now it i
 
 Beamnapped is a Chrome extension. Drag the saucer over any web page and it slurps up messages, pictures and coworkers. Press the arrow and everything goes back.
 
-**[Meet everyone and make them scream](https://ralinzain-star.github.io/beamnapped/)**
+**[Meet everyone](https://ralinzain-star.github.io/beamnapped/)**
 
 ## The office
 

@@ -13,27 +13,29 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="night" aria-hidden="true"></canvas>
+<canvas id="wild" aria-hidden="true"></canvas>
 
-<header>
-  <h1><img src="art/title.png" alt="Beamnapped" class="word"></h1>
-  <p>Alice only wanted to send Bob a message. There was a cat in the middle.</p>
-  <p>Now it is abducting the entire office. So far, nobody has filed a complaint.</p>
-  <p class="hint">Poke anyone. They scream.</p>
-  <div class="ufo" id="ufo" role="img" aria-label="A green alien cat riding a flying saucer"></div>
+<header id="scene">
+  <canvas id="drop" role="img" aria-label="An evil pixel art office with a huge hole in the floor. The staff run in, fall through it into the wild night below, and an alien cat on a flying saucer catches them in its beam, where they wave and kick and bob up and down."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div class="intro">
+    <h1>Beamnapped</h1>
+    <p>Alice only wanted to send Bob a message. There was a cat in the middle.</p>
+    <p>Now there is a hole in the floor. Even Bob fell in.</p>
+  </div>
 </header>
 
 <main>
   <section>
     <div class="lifted">
-      <img class="prop" src="art/card-pop.png" alt="Can it pop more?" style="--x:-27;--y:-17;--d:0s">
-      <img class="prop" src="art/card-final.png" alt="To Bob: final v47" style="--x:23;--y:25;--d:-1.6s">
+      <span class="prop card pop" style="--x:-28;--y:-5;--d:0s">Can it pop more?</span>
+      <span class="prop card final" style="--x:23;--y:25;--d:-1.6s">To Bob: final v47</span>
       <img class="prop" src="art/mug.png" alt="" style="--x:27;--y:-14;--d:-.8s">
-      <img class="prop" src="art/cursor.png" alt="" style="--x:-25;--y:6;--d:-2.4s">
-      <button class="who" style="--art:url(art/alice.png)" data-scream="Not another rounddd!" aria-label="Poke Alice"></button>
+      <img class="prop" src="art/cursor.png" alt="" style="--x:-25;--y:9;--d:-2.4s">
+      <div class="who" style="--art:url(art/alice.png);--wait:-1s" role="img" aria-label="Alice"><span class="say" aria-hidden="true">Not another rounddd!</span></div>
     </div>
     <div class="file">
-      <h2><img src="art/name-alice.png" alt="Alice" class="word"></h2>
+      <h2>Alice</h2>
       <p class="job">The poor designer</p>
       <p>Every security textbook starts with Alice sending Bob a message. This one is version 47 of a button. Bob liked version 2. Alice has not seen the sun since the rebrand.</p>
     </div>
@@ -41,13 +43,13 @@
 
   <section>
     <div class="lifted">
-      <img class="prop" src="art/card-done.png" alt="Is it done yet?" style="--x:26;--y:-19;--d:-1s">
-      <img class="prop" src="art/card-small.png" alt="Small request" style="--x:-21;--y:23;--d:-2.2s">
-      <img class="prop" src="art/laptop.png" alt="" style="--x:-28;--y:-9;--d:-.4s">
-      <button class="who" style="--art:url(art/bento.png)" data-scream="It worked locallyyy!" aria-label="Poke Bento"></button>
+      <span class="prop card done" style="--x:27;--y:3;--d:-1s">Is it done yet?</span>
+      <span class="prop card small" style="--x:-21;--y:23;--d:-2.2s">Small request</span>
+      <img class="prop" src="art/laptop.png" alt="" style="--x:-29;--y:1;--d:-.4s">
+      <div class="who" style="--art:url(art/bento.png);--wait:-3.4s" role="img" aria-label="Bento"><span class="say" aria-hidden="true">It worked locallyyy!</span></div>
     </div>
     <div class="file">
-      <h2><img src="art/name-bento.png" alt="Bento" class="word"></h2>
+      <h2>Bento</h2>
       <p class="job">The engineer</p>
       <p>Said “quick fix” in March. The headphones are on, but nothing is playing. It works on Bento’s machine, so everyone is moving in to Bento’s machine.</p>
     </div>
@@ -59,11 +61,11 @@
       <img class="prop" src="art/boba.png" alt="" style="--x:30;--y:3;--d:-1.9s">
       <img class="prop" src="art/boba.png" alt="" style="--x:-24;--y:14;--d:-2.7s">
       <img class="prop" src="art/boba.png" alt="" style="--x:33;--y:-15;--d:-1.2s">
-      <img class="prop" src="art/card-eta.png" alt="New deadline!" style="--x:19;--y:25;--d:-3s">
-      <button class="who" style="--art:url(art/miso.png)" data-scream="My teaaaa!" aria-label="Poke Miso"></button>
+      <span class="prop card eta" style="--x:19;--y:25;--d:-3s">New deadline!</span>
+      <div class="who" style="--art:url(art/miso.png);--wait:-5.2s" role="img" aria-label="Miso"><span class="say" aria-hidden="true">My teaaaa!</span></div>
     </div>
     <div class="file">
-      <h2><img src="art/name-miso.png" alt="Miso" class="word"></h2>
+      <h2>Miso</h2>
       <p class="job">The PM, plus bubble tea</p>
       <p>Nobody has ever seen Miso without a bubble tea. Nobody has seen Miso buy one either. Every deadline moves. The tea does not.</p>
     </div>
@@ -71,12 +73,12 @@
 
   <section>
     <div class="lifted">
-      <img class="prop" src="art/card-minute.png" alt="Got a minute?" style="--x:-22;--y:-23;--d:-.3s">
-      <img class="prop" src="art/card-bigger.png" alt="To Alice: bigger logo" style="--x:15;--y:25;--d:-1.5s">
-      <button class="who" style="--art:url(art/bob.png)" data-scream="Synergyyyy!" aria-label="Poke Bob"></button>
+      <span class="prop card minute" style="--x:-27;--y:-2;--d:-.3s">Got a minute?</span>
+      <span class="prop card bigger" style="--x:15;--y:25;--d:-1.5s">To Alice: bigger logo</span>
+      <div class="who" style="--art:url(art/bob.png);--wait:-2.2s" role="img" aria-label="Bob"><span class="say" aria-hidden="true">Synergyyyy!</span></div>
     </div>
     <div class="file">
-      <h2><img src="art/name-bob.png" alt="Bob" class="word"></h2>
+      <h2>Bob</h2>
       <p class="job">The boss. Mr. Grubb to you.</p>
       <p>Yes, the Bob from the textbooks. Has a public key, a private key, and one password for both. It is bob. The briefcase is encrypted end to end, mostly because nobody can open it.</p>
     </div>
@@ -84,12 +86,12 @@
 
   <section class="ground">
     <div class="file">
-      <h2><img src="art/name-pets.png" alt="Whose pets?" class="word"></h2>
+      <h2>Whose pets?</h2>
       <p>A cat and a cow live in this office. Nobody adopted them. HR sent one email about it, and the cow replied all.</p>
     </div>
     <div class="pets" id="pets">
-      <button class="who pet" style="--art:url(art/cow.png)" data-scream="Moo. Moo." aria-label="Poke the cow"></button>
-      <button class="who pet" style="--art:url(art/cat.png)" data-scream="Nyaaargh!" aria-label="Poke the cat"></button>
+      <div class="who pet" style="--art:url(art/cow.png)" role="img" aria-label="the cow"><span class="say" aria-hidden="true">Moo. Moo.</span></div>
+      <div class="who pet" style="--art:url(art/cat.png)" role="img" aria-label="the cat"><span class="say" aria-hidden="true">Nyaaargh!</span></div>
     </div>
   </section>
 </main>

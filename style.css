@@ -1,40 +1,54 @@
 /* --u is one art pixel. All art is drawn small and scaled up by it. */
 :root { --u: 6px; --beam: 480px; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
-body { position: relative; overflow-x: hidden; background: #2a0a3a; color: #fff; font: 17px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-#night { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-#night, img, .ufo, .who, footer { image-rendering: pixelated; }
+body { position: relative; overflow-x: hidden; background: #2a0a3a; color: #fff; font: 18px/1.6 ui-rounded, "SF Pro Rounded", "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+#wild { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; }
+canvas, img, .who, footer { image-rendering: pixelated; }
 
-header { display: grid; justify-items: center; gap: 12px; padding: 72px 24px 0; text-align: center; }
-header p { max-width: 46ch; }
-.hint { color: #7ff0ea; }
-.word { display: block; width: auto; max-width: 100%; object-fit: contain; height: calc(var(--u) * 8); }
-h1 { width: 100%; }
-h1 .word { margin: 0 auto; height: calc(var(--u) * 14); }
-.ufo { width: calc(var(--u) * 66); height: calc(var(--u) * 34); margin-top: 36px; background: url(art/ufo.png) 0 0 / 400% 100%; animation: ufo 1.6s steps(4) infinite; }
-@keyframes ufo { to { background-position-x: 133.333%; } }
+#scene { position: relative; height: max(125svh, 1120px); background: #1c0a30; overflow: hidden; }
+#drop { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro { position: relative; display: grid; justify-items: center; gap: 10px; padding: 44px 24px 0; text-align: center; font-size: 20px; }h1 { font-size: clamp(48px, 8vw, 92px); line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+h2 { font-size: 40px; line-height: 1.1; font-weight: 800; color: #7ff0ea; }
 
-section { display: grid; grid-template-columns: 1fr var(--beam) 1fr; align-items: center; column-gap: 40px; max-width: 1240px; min-height: 460px; margin: 0 auto; padding: 0 32px; }
+/* Office signs, message cards and shouts are real text, so they stay sharp and readable */
+#labels { position: absolute; inset: 0; pointer-events: none; }
+.sign { position: absolute; transform: translateX(-50%); padding: 3px 12px; border: 3px solid #7a4a2c; background: #3a1430; color: #ffd9a0; font-size: 16px; line-height: 1.4; font-weight: 700; white-space: nowrap; }
+.sign.red { border-color: #7a1428; background: #22060f; color: #ff8a94; }
+.sign.green { border-color: #0e2c1c; background: #1c5a34; color: #eaffd0; }
+.card { padding: 5px 12px; border-left: 6px solid #e01e5a; background: #fff; color: #1d1c1d; font-size: 16px; line-height: 1.4; font-weight: 600; white-space: nowrap; }
+.card.final, .card.eta { border-color: #ecb22e; }
+.card.done, .card.minute { border-color: #2eb67d; }
+#labels .card, #labels .say { position: absolute; left: 0; top: 0; bottom: auto; }
+
+main { position: relative; }
+
+section { display: grid; grid-template-columns: 1fr var(--beam) 1fr; align-items: center; column-gap: 40px; max-width: 1240px; min-height: 0; margin: 0 auto; padding: 0 32px; }
 .lifted { grid-area: 1 / 2; position: relative; height: calc(var(--u) * 58); display: grid; place-items: center; }
-.file { grid-area: 1 / 3; }
-section:nth-child(even) .file { grid-area: 1 / 1; }
+.file { grid-area: 1 / 3; position: relative; z-index: 3; }
+section:nth-of-type(even) .file { grid-area: 1 / 1; }
 .job { margin: 10px 0 8px; font-weight: 700; color: #ffd9a0; }
 
-.who { position: relative; width: calc(var(--u) * 60); height: calc(var(--u) * 44); padding: 0; border: 0; color: inherit; font: inherit; cursor: pointer; background: var(--art) 0 0 / 200% 100%; animation: kick .4s steps(2) infinite, float 4s ease-in-out infinite; transition: scale .35s steps(4); }
-.who:focus-visible { outline: 4px solid #ffd9a0; outline-offset: -4px; }
-.who.big { scale: 1.35; z-index: 3; }
-@keyframes kick { to { background-position-x: 200%; } }
+.who { position: relative; z-index: 1; width: calc(var(--u) * 60); height: calc(var(--u) * 44); background: var(--art) 0 0 / 800% 100%; animation: kick .85s steps(8) infinite, bob 7s var(--wait, 0s) infinite; }
+@keyframes kick { to { background-position-x: 114.2857%; } }
+/* Up, down, up, down, going nowhere */
+@keyframes bob {
+  0%, 100% { translate: 0 calc(var(--u) * 5); animation-timing-function: ease-in-out; }
+  22% { translate: calc(var(--u) * 3) calc(var(--u) * -4); animation-timing-function: ease-in-out; }
+  45% { translate: calc(var(--u) * -2) calc(var(--u) * 6); animation-timing-function: ease-in-out; }
+  72% { translate: calc(var(--u) * -4) calc(var(--u) * -5); animation-timing-function: ease-in-out; }
+}
 @keyframes float { 50% { translate: 0 calc(var(--u) * -3); } }
 
 .prop { position: absolute; left: 50%; top: 50%; zoom: 1; transform: translate(calc(-50% + var(--x) * var(--u)), calc(-50% + var(--y) * var(--u))); animation: float 4.6s ease-in-out var(--d) infinite; pointer-events: none; }
-.prop[src*="card"] { z-index: 2; }
+.prop.card { z-index: 2; }
+.say { position: absolute; z-index: 3; left: 50%; bottom: calc(100% - var(--u) * 4); transform: translateX(-50%); padding: 4px 14px; background: #fff; color: #10141c; font-size: 18px; line-height: 1.4; font-weight: 800; white-space: nowrap; box-shadow: 0 -4px #10141c, 0 4px #10141c, -4px 0 #10141c, 4px 0 #10141c; }
+.who .say { animation: shout 7s var(--wait, 0s) infinite; }
+@keyframes shout { 0%, 8% { opacity: 0; } 9%, 42% { opacity: 1; } 43%, 100% { opacity: 0; } }
 
-.say { position: absolute; left: 50%; bottom: calc(100% - var(--u) * 5); transform: translateX(-50%); padding: 4px 12px; background: #fff; color: #10141c; font-size: 16px; font-weight: 700; text-transform: uppercase; white-space: nowrap; box-shadow: 0 -4px #10141c, 0 4px #10141c, -4px 0 #10141c, 4px 0 #10141c; }
-
-.ground { display: block; padding-top: 72px; min-height: 0; }
-.ground .file { max-width: 560px; margin: 0 auto; text-align: center; display: grid; justify-items: center; gap: 14px; padding: 20px 24px; background: #2a0a3a; }
+.ground { position: relative; z-index: 3; display: block; padding-top: 72px; min-height: 0; }
+.ground .file { max-width: 560px; margin: 0 auto; text-align: center; display: grid; justify-items: center; gap: 14px; padding: 20px 24px; background: #1c0a30; }
 .pets { display: flex; justify-content: center; margin-top: 56px; margin-bottom: calc(var(--u) * -9); position: relative; z-index: 1; }
-.pet { background-size: 400% 100%; animation: pet 3s steps(4) infinite; }
+.pet { background-size: 400% 100%; z-index: 4; animation: pet 3s steps(4) infinite; }
 .pet .say { bottom: calc(100% - var(--u) * 12); }
 @keyframes pet { to { background-position-x: 133.333%; } }
 
@@ -44,19 +58,19 @@ footer a { color: #ffd9a0; display: inline-block; padding: 8px; }
 @media (max-width: 1080px) {
   :root { --u: 5px; --beam: 400px; }
   section { display: grid; grid-template-columns: 1fr; justify-items: center; padding: 32px 20px; gap: 0; }
-  .lifted, .file, section:nth-child(even) .file { grid-area: auto; }
+  .lifted, .file, section:nth-of-type(even) .file { grid-area: auto; }
   .lifted { width: 100%; }
-  .file { max-width: 480px; padding: 20px 22px; background: #2a0a3a; }
+  .file { max-width: 480px; padding: 20px 22px; background: #1c0a30; }
 }
 @media (max-width: 520px) {
   :root { --u: 4px; --beam: 300px; }
   body { font-size: 16px; }
-  header { padding-top: 44px; }
-  h1 .word { width: 100%; height: auto; }
-  .lifted .prop[src*="card"] { --u: 3.6px; }
+  .intro { padding-top: 28px; }
+  .intro { font-size: 18px; }
+  .card { font-size: 14px; padding: 4px 9px; }
   .pets { --u: 3px; }
   .ground .pets { margin-bottom: -36px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, .who, .ufo, .pet { animation: none !important; transition: none !important; }
+  *, .who, .pet, .who .say { animation: none !important; transition: none !important; }
 }
