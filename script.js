@@ -116,8 +116,11 @@ const THINGS = [
   { sheet: "mug", at: [1.3, 0.3] }, { sheet: "laptop", at: [-1.15, 0.3] }, { sheet: "boba", at: [1.1, 0.62] },
   { card: "Can it pop more?", tone: "pop", at: [-2.5, 0.12] }, { card: "Is it done yet?", tone: "done", at: [2.1, 0.4] }, { card: "Got a minute?", tone: "minute", at: [-1.9, 0.72] },
 ];
-const ship = { x: 0, y: 0, bump: 0 };
+const ship = { x: 0, y: 0, home: 0, bump: 0 };
 let crew = [], sparks = [];
+// Seconds since the page opened. The floor holds for a moment, then it does not.
+const CRACK = 0.7;
+let act = calm ? Infinity : 0;
 
 const label = (cls, text = "") => { const el = document.createElement("span"); el.className = cls; el.textContent = text; el.style.visibility = "hidden"; labels.append(el); return el; };
 const shout = label("say");
@@ -126,41 +129,56 @@ for (const f of THINGS) if (f.card) f.el = label(`card ${f.tone}`, f.card);
 const halfMax = () => Math.min(60, mid - 15);
 // How wide the beam is at a height
 const half = (y) => Math.min(halfMax(), 12 + Math.max(0, y - (floor + 46)) * 0.62);
-const spot = (f) => { const top = floor + 68, y = top + (H - 20 - top) * f.at[1]; return [ship.x + f.at[0] * half(y) * 0.8, y]; };
+const spot = (f) => { const top = floor + 68, y = top + (H - 20 - top) * f.at[1]; return [ship.home + f.at[0] * half(y) * 0.8, y]; };
 
 function start() {
   ship.x = mid;
   ship.y = floor + 40;
   sparks = [];
-  // Most of the office is already out there when the page opens
+  ship.home = mid;
+  // The page opens on the whole office standing where the hole is about to be.
+  // Later rebuilds, such as turning a phone, skip straight to everyone in the beam.
+  if (act > CRACK + 2.5) act = Infinity; else act = 0;
+  const people = CAST.map((f) => f.name), room = Math.min(hole * 2 - 22, W - 34);
   crew = [...THINGS, ...CAST].map((f, i) => {
-    const [x, y] = spot(f), late = f.name === "alice" || f.name === "bento" || f.sheet === "mug";
-    return { ...f, person: Boolean(f.name), state: "float", x, y, vy: 0, age: 0, beat: 1.5 + (i % 4) * 0.22, phase: i * 1.7, hold: 5 + ((i * 5) % 12) * 1.4, stretch: 0, wait: late ? 0.1 + (i % 3) * 0.9 : 0 };
+    const [x, y] = spot(f), n = people.indexOf(f.name);
+    const g = { ...f, person: Boolean(f.name), state: "float", x, y, vy: 0, age: 0, beat: 1.5 + (i % 4) * 0.22, phase: i * 1.7, hold: 5 + ((i * 5) % 12) * 1.4, stretch: 0, wait: 0 };
+    if (act === 0) Object.assign(g, { state: "stand", late: ((i * 7) % 5) * 0.05, x: mid + (n < 0 ? ((i * 0.37) % 1) - 0.5 : n / (people.length - 1) - 0.5) * room, y: floor - (n < 0 ? 5 : 18) });
+    return g;
   });
 }
 
 function leave(f) {
   const dir = f.at[0] < 0 ? 1 : -1;
-  Object.assign(f, { dir, vy: 0, turn: 0, spin: 0.5 + Math.random() * 0.3, age: 0, stretch: 0, hold: 9 + Math.random() * 10 });
+  Object.assign(f, { dir, glide: false, vy: 0, turn: 0, spin: 0.5 + Math.random() * 0.3, age: 0, stretch: 0, hold: 9 + Math.random() * 10 });
   // People run for it and miss the hole. Things just slide in.
   if (f.person) Object.assign(f, { state: "run", x: dir > 0 ? mid - hole - 74 : mid + hole + 74, y: floor - 18 });
   else Object.assign(f, { state: "fall", x: mid - dir * (hole - 14), y: floor - 6 });
 }
 
 function step(dt, now) {
-  ship.x = mid + Math.sin(now * 0.6) * 3;
+  const before = act;
+  act += dt;
+  // The saucer hurries in from the side to catch them
+  const near = Math.max(0, Math.min(1, (act - CRACK - 0.15) / 1.2));
+  ship.home = mid + Math.sin(now * 0.6) * 3;
+  ship.x = ship.home + (1 - near) ** 3 * (mid + 40);
+  if (before < CRACK && act >= CRACK) for (let i = 0; i < 46; i++) sparks.push({ x: mid + (Math.random() - 0.5) * hole * 2, y: floor + 2, vx: (Math.random() - 0.5) * 60, vy: -Math.random() * 55, life: 0.5 + Math.random() * 0.5, color: ["#f3d0b5", "#cb76a4", "#e8dcd0"][i % 3] });
   ship.y = floor + 40 + Math.sin(now * 1.7) * 2;
   ship.bump = Math.max(0, ship.bump - dt * 4);
   for (const f of crew) {
     if (f.wait > 0) { f.wait -= dt; if (f.wait <= 0) leave(f); continue; }
     f.age += dt;
     const [sx, sy] = spot(f);
-    if (f.state === "run") {
+    if (f.state === "stand") {
+      if (act > CRACK + f.late) Object.assign(f, { state: "fall", vy: 0, age: 0, dir: f.at[0] < 0 ? -1 : 1, spin: 0.45 + ((f.phase * 3) % 1) * 0.3, glide: true });
+    } else if (f.state === "run") {
       f.x += f.dir * 62 * dt;
       if (Math.abs(f.x - mid) < hole - 6) { f.state = "fall"; f.age = 0; f.vy = -34; }
     } else if (f.state === "fall") {
       f.vy = Math.min(78, f.vy + 95 * dt);
       f.y += f.vy * dt;
+      if (f.glide) f.x += (sx - f.x) * Math.min(1, dt * 1.4);
       // The beam catches them once they are level with their spot
       if (f.y > sy - 6) { f.state = "float"; f.age = 0; }
     } else if (f.state === "float") {
@@ -195,13 +213,27 @@ function paint(now) {
   // Paperwork and crumbs keep coming down
   for (let i = 0; i < 16; i++) { const p = (i * 0.618 + (calm ? 0 : now * (0.07 + (i % 4) * 0.02))) % 1, x = mid + Math.sin(i * 5.1) * hole * 0.95 + Math.sin(now * 1.6 + i) * 5, y = floor + 2 + p * (H - floor); if (i % 3) R(i % 2 ? "#e8dcd0" : "#d2d9e0", x, y, Math.sin(now * 3 + i) > 0 ? 4 : 3, Math.sin(now * 3 + i) > 0 ? 2 : 4); else R("#475490", x, y, 2, 2); }
 
+  // The floor: whole, then cracked, then in pieces
+  const from = Math.max(0, Math.round(mid - hole - 17)), tile = (x, w, h = 10) => v.drawImage(back, from, floor, 1, h, x, -5, w, h);
+  if (act < CRACK) {
+    v.save(); v.translate(0, floor + 5); tile(Math.round(mid - hole - 14), Math.round(hole * 2 + 28)); v.restore();
+    for (const [at, lean] of [[-0.55, 1], [0.1, -1], [0.6, 1]]) for (let i = 0; i < Math.min(10, (act / CRACK) * 16 - 3); i++) R("#141a38", mid + at * hole + lean * i * 0.6 + (i % 3), floor + i, i % 4 ? 1 : 3, 1);
+  } else if (act < CRACK + 4) for (let i = 0; i < 11; i++) {
+    const t = act - CRACK - ((i * 4) % 7) * 0.02, w = 7 + ((i * 5) % 4) * 2, y = floor + 5 + t * 8 + 46 * t * t;
+    if (t < 0 || y > H + 12) continue;
+    v.save(); v.translate(Math.round(mid + ((i + 0.5) / 11 - 0.5) * hole * 2), Math.round(y)); v.rotate(Math.floor(t * (2 + (i % 3))) * (Math.PI / 2) * (i % 2 ? 1 : -1)); tile(-(w >> 1), w); v.restore();
+  }
+
   // Beam
+  const power = Math.max(0, Math.min(1, (act - CRACK - 0.9) / 0.4));
+  v.globalAlpha = power;
   const top = Math.round(ship.y) + 6;
   for (let y = top; y < H; y++) {
     const f = Math.floor(((y - top) / (H - top)) * 10) / 10, h = Math.round(half(y));
     R(`rgba(${190 - f * 6},${226 - f * 4},250,${0.62 - f * 0.3})`, ship.x + (mid - ship.x) * ((y - top) / (H - top)) - h, y, h * 2, 1);
   }
   for (let i = 0; i < 18; i++) { const p = (i * 0.37 + (calm ? 0 : now * 0.2)) % 1, y = H - p * (H - top); R(i % 3 ? "#e2f4ff" : "#ffffff", ship.x + Math.sin(i * 7) * half(y) * 0.85, y, 1, i % 4 ? 1 : 2); }
+  v.globalAlpha = 1;
 
   for (const f of crew) {
     if (f.el) { if (f.wait > 0 || f.y < floor + 10) f.el.style.visibility = "hidden"; else { const w = f.el.offsetWidth / PX / 2 + 2; place(f.el, Math.max(w, Math.min(W - w, f.x)), f.y, 1 - f.stretch); } continue; }
@@ -210,7 +242,7 @@ function paint(now) {
     if (f.wait > 0 || !img?.naturalWidth) continue;
     const w = f.person ? 60 : img.naturalWidth, h = img.naturalHeight, sx = f.person ? (Math.floor(now * (f.state === "run" ? 14 : f.pace) + f.phase * 3) % 8) * 60 : 0;
     v.save();
-    v.translate(Math.round(f.x), Math.round(f.y));
+    v.translate(Math.round(f.x) + (f.state === "stand" && act > 0.25 ? Math.floor(act * 22 + f.phase) % 2 : 0), Math.round(f.y));
     if (f.state === "fall") {
       if (f.vy > 30) for (let i = 0; i < 3; i++) R("rgba(255,255,255,.4)", -8 + i * 8, -34 - ((i * 7 + Math.floor(now * 20)) % 9), 1, 7);
       v.rotate((Math.floor(f.age / f.spin) % 4) * (Math.PI / 2) * (f.dir || 1));
