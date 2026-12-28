@@ -103,9 +103,9 @@ function buildOffice() {
 
 // ---------- Everyone in the beam ----------
 
-// A spot in the beam: across (-1 to 1) and down (0 to 1). Bob is too heavy to go all the way up, so Bob stays.
+// A spot in the beam: across (-1 to 1) and down (0 to 1). There is one of everybody: they fall once, then hang here until the reader reaches their file.
 const CAST = [
-  { name: "bob", sheet: "bob", pace: 6, yell: "Synergyyyy!", at: [0.5, 0.25], stays: true },
+  { name: "bob", sheet: "bob", pace: 6, yell: "Synergyyyy!", at: [0.5, 0.25] },
   { name: "alice", sheet: "alice", held: "alice-held", pace: 5, yell: "Not another rounddd!", at: [-0.5, 0.2] },
   { name: "bento", sheet: "bento", held: "bento-held", pace: 6, yell: "It worked locallyyy!", at: [-0.62, 0.56] },
   { name: "miso", sheet: "miso", pace: 7, yell: "My teaaaa!", at: [0.2, 0.62] },
@@ -144,16 +144,52 @@ function start() {
     const [x, y] = spot(f), n = people.indexOf(f.name);
     const g = { ...f, person: Boolean(f.name), state: "float", x, y, vy: 0, age: 0, beat: 1.5 + (i % 4) * 0.22, phase: i * 1.7, hold: 5 + ((i * 5) % 12) * 1.4, stretch: 0, wait: 0 };
     if (act === 0) Object.assign(g, { state: "stand", late: ((i * 7) % 5) * 0.05, x: mid + (n < 0 ? ((i * 0.37) % 1) - 0.5 : n / (people.length - 1) - 0.5) * room, y: floor - (n < 0 ? 5 : 18) });
+    // After a rebuild, whoever already went down stays down. Without motion everyone starts at their file.
+    g.away = Boolean(g.person && (calm || (act && slots[g.name] && !slots[g.name].el.classList.contains("gone"))));
+    if (act === 0) slots[f.name]?.el.classList.add("gone");
     return g;
   });
 }
 
+// Swallowed things slide back in through the hole
 function leave(f) {
   const dir = f.at[0] < 0 ? 1 : -1;
-  Object.assign(f, { dir, glide: false, vy: 0, turn: 0, spin: 0.5 + Math.random() * 0.3, age: 0, stretch: 0, hold: 9 + Math.random() * 10 });
-  // People run for it and miss the hole. Things just slide in.
-  if (f.person) Object.assign(f, { state: "run", x: dir > 0 ? mid - hole - 74 : mid + hole + 74, y: floor - 18 });
-  else Object.assign(f, { state: "fall", x: mid - dir * (hole - 14), y: floor - 6 });
+  Object.assign(f, { dir, glide: false, state: "fall", x: mid - dir * (hole - 14), y: floor - 6, vy: 0, spin: 0.5 + Math.random() * 0.3, age: 0, stretch: 0, hold: 9 + Math.random() * 10 });
+}
+
+// ---------- From the beam down to their own file ----------
+
+const slots = Object.fromEntries([...document.querySelectorAll(".who")].map((el) => [el.getAttribute("aria-label").split(" ").pop().toLowerCase(), { el }]));
+function measureSlots() {
+  for (const slot of Object.values(slots)) {
+    slot.x = slot.el.offsetWidth / 2; slot.y = slot.el.offsetHeight / 2;
+    for (let el = slot.el; el; el = el.offsetParent) { slot.x += el.offsetLeft; slot.y += el.offsetTop; }
+  }
+}
+function handOver() {
+  if (act < CRACK + 2.6) return;
+  const box = scene.getBoundingClientRect(), left = box.left + scrollX, top = box.top + scrollY;
+  for (const f of crew) {
+    const slot = slots[f.name];
+    if (!slot) continue;
+    const line = slot.y - scrollY;
+    if (!f.away && line < innerHeight * 0.82) {
+      // Same person, same place on screen, now falling to their file
+      f.away = true;
+      slot.el.classList.remove("gone");
+      const dx = left + f.x * PX - slot.x, dy = Math.max(top + f.y * PX, scrollY - 120) - slot.y, pet = slot.el.classList.contains("pet");
+      if (dy < 0) slot.el.animate([
+        { transform: `translate(${dx}px, ${dy}px)`, easing: "cubic-bezier(.4, 0, .8, .7)" },
+        { transform: `translate(0, ${pet ? 0 : 26}px)`, offset: 0.72, easing: "ease-out" },
+        { transform: `translate(0, ${pet ? -14 : -8}px)`, offset: 0.86, easing: "ease-in" },
+        { transform: "none" },
+      ], { duration: Math.min(1500, 700 + Math.abs(dy) * 0.7) });
+    } else if (f.away && line > innerHeight + slot.el.offsetHeight) {
+      // Their file has left the bottom of the screen, so they float back up into the beam
+      slot.el.classList.add("gone");
+      Object.assign(f, { away: false, state: "float", x: mid, y: H + 30, vy: 0, age: 0 });
+    }
+  }
 }
 
 function step(dt, now) {
@@ -167,14 +203,12 @@ function step(dt, now) {
   ship.y = floor + 40 + Math.sin(now * 1.7) * 2;
   ship.bump = Math.max(0, ship.bump - dt * 4);
   for (const f of crew) {
+    if (f.away) continue;
     if (f.wait > 0) { f.wait -= dt; if (f.wait <= 0) leave(f); continue; }
     f.age += dt;
     const [sx, sy] = spot(f);
     if (f.state === "stand") {
       if (act > CRACK + f.late) Object.assign(f, { state: "fall", vy: 0, age: 0, dir: f.at[0] < 0 ? -1 : 1, spin: 0.45 + ((f.phase * 3) % 1) * 0.3, glide: true });
-    } else if (f.state === "run") {
-      f.x += f.dir * 62 * dt;
-      if (Math.abs(f.x - mid) < hole - 6) { f.state = "fall"; f.age = 0; f.vy = -34; }
     } else if (f.state === "fall") {
       f.vy = Math.min(78, f.vy + 95 * dt);
       f.y += f.vy * dt;
@@ -183,12 +217,12 @@ function step(dt, now) {
       if (f.y > sy - 6) { f.state = "float"; f.age = 0; }
     } else if (f.state === "float") {
       // Up, down, up, down, going nowhere
-      const y = sy + Math.sin(now * f.beat + f.phase) * (f.stays ? 12 : f.person ? 9 : 5);
+      const y = sy + Math.sin(now * f.beat + f.phase) * (f.name === "bob" ? 12 : f.person ? 9 : 5);
       f.vy += ((y - f.y) * 20 - f.vy * 5) * dt;
       f.y += f.vy * dt;
       f.x += (sx + Math.sin(now * 0.9 + f.phase) * 5 - f.x) * Math.min(1, dt * 2.2);
-      // One at a time goes all the way up
-      if (!f.stays && f.age > f.hold && !crew.some((o) => o.state === "lift" && !(o.wait > 0))) { f.state = "lift"; f.vy = 20; }
+      // One thing at a time goes all the way up
+      if (!f.person && f.age > f.hold && !crew.some((o) => o.state === "lift" && !(o.wait > 0))) { f.state = "lift"; f.vy = 20; }
     } else {
       f.vy = Math.max(-100, f.vy - 110 * dt);
       f.y += f.vy * dt;
@@ -236,11 +270,12 @@ function paint(now) {
   v.globalAlpha = 1;
 
   for (const f of crew) {
+    if (f.away) continue;
     if (f.el) { if (f.wait > 0 || f.y < floor + 10) f.el.style.visibility = "hidden"; else { const w = f.el.offsetWidth / PX / 2 + 2; place(f.el, Math.max(w, Math.min(W - w, f.x)), f.y, 1 - f.stretch); } continue; }
     // Some of them stop fighting once they are caught
-    const img = art[f.held && (f.state === "float" || f.state === "lift") ? f.held : f.sheet];
+    const img = art[f.held && f.state === "float" ? f.held : f.sheet];
     if (f.wait > 0 || !img?.naturalWidth) continue;
-    const w = f.person ? 60 : img.naturalWidth, h = img.naturalHeight, sx = f.person ? (Math.floor(now * (f.state === "run" ? 14 : f.pace) + f.phase * 3) % 8) * 60 : 0;
+    const w = f.person ? 60 : img.naturalWidth, h = img.naturalHeight, sx = f.person ? (Math.floor(now * f.pace + f.phase * 3) % 8) * 60 : 0;
     v.save();
     v.translate(Math.round(f.x) + (f.state === "stand" && act > 0.25 ? Math.floor(act * 22 + f.phase) % 2 : 0), Math.round(f.y));
     if (f.state === "fall") {
@@ -250,7 +285,6 @@ function paint(now) {
     // The cow turns over slowly and does not mind. The cat cannot decide which way is out.
     else if (f.name === "cow" && f.state === "float") v.rotate((Math.floor(now / 1.6) % 4) * (Math.PI / 2));
     else if (f.name === "cat" && f.state === "float" && Math.floor(now / 0.9) % 2) v.scale(-1, 1);
-    if (f.state === "run" && f.dir < 0) v.scale(-1, 1);
     v.drawImage(img, sx, 0, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
     v.restore();
   }
@@ -261,8 +295,8 @@ function paint(now) {
   for (const b of sparks) R(b.color, b.x, b.y, 1, 1);
 
   // They take turns shouting
-  const people = crew.filter((f) => f.person), turn = now / 3.2, who = people[Math.floor(turn) % people.length];
-  if (turn % 1 < 0.7 && who.state === "float" && !(who.wait > 0)) {
+  const people = crew.filter((f) => f.person && !f.away), turn = now / 3.2, who = people[Math.floor(turn) % people.length];
+  if (who && turn % 1 < 0.7 && who.state === "float" && !(who.wait > 0)) {
     if (shout.textContent !== who.yell) shout.textContent = who.yell;
     const w = shout.offsetWidth / PX / 2 + 3;
     place(shout, Math.max(w, Math.min(W - w, who.x)), who.y - 25);
@@ -427,7 +461,7 @@ loadArt.then(() => {
   // Without motion: one still frame
   const still = () => { for (let i = 0; i < 200; i++) { clock += 0.02; step(0.02, clock); } paint(clock); };
   let size = "";
-  const build = () => { buildOffice(); buildSky(); if (size !== `${W} ${H}`) { size = `${W} ${H}`; start(); if (calm) still(); } paint(clock); };
+  const build = () => { buildOffice(); buildSky(); measureSlots(); if (size !== `${W} ${H}`) { size = `${W} ${H}`; start(); if (calm) still(); } paint(clock); };
   build();
   new ResizeObserver(build).observe(document.body);
   if (calm) return;
@@ -435,6 +469,7 @@ loadArt.then(() => {
   requestAnimationFrame(function tick(ms) {
     const dt = Math.min(0.05, (ms - last) / 1000);
     last = ms;
+    handOver();
     if (seen) { clock += dt; step(dt, clock); paint(clock); }
     requestAnimationFrame(tick);
   });

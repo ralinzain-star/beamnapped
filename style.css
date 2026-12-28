@@ -52,6 +52,8 @@ section { display: grid; grid-template-columns: 1fr var(--beam) 1fr; align-items
 section:nth-of-type(even) .file { grid-area: 1 / 1; }
 
 .who { position: relative; z-index: 1; width: calc(var(--u) * 60); height: calc(var(--u) * 44); background: var(--art) 0 0 / 800% 100%; animation: kick var(--kick, .85s) steps(8) infinite, var(--way, bob) 7s var(--wait, 0s) infinite; }
+/* Still up in the beam */
+.who.gone { opacity: 0; }
 .tugged { --way: tug; }
 .pedals { --way: pedal; }
 .sinks { --way: sink; }
