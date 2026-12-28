@@ -230,8 +230,7 @@ function paint(now) {
   const { R } = kit(v);
   v.clearRect(0, 0, W, H);
   v.drawImage(back, 0, 0);
-  // A bad tube flickers, and so does the live wire
-  if (!calm && Math.sin(now * 23) * Math.sin(now * 3.1) > 0.55) R("rgba(4,12,26,.2)", 0, 4, mid - hole, floor - 4);
+  // The live wire spits now and then
   if (!calm && Math.sin(now * 17) * Math.sin(now * 2.3) > 0.6) for (const [dx, dy] of [[0, 0], [-2, 1], [2, 2], [0, 3]]) R("#ffd694", mid + hole + 22 + dx, floor + 20 + dy, 1, 1);
   // Paperwork and crumbs keep coming down
   for (let i = 0; i < 16; i++) { const p = (i * 0.618 + (calm ? 0 : now * (0.07 + (i % 4) * 0.02))) % 1, x = mid + Math.sin(i * 5.1) * hole * 0.95 + Math.sin(now * 1.6 + i) * 5, y = floor + 2 + p * (H - floor); if (i % 3) R(i % 2 ? "#e8dcd0" : "#d2d9e0", x, y, Math.sin(now * 3 + i) > 0 ? 4 : 3, Math.sin(now * 3 + i) > 0 ? 2 : 4); else R("#475490", x, y, 2, 2); }
@@ -375,7 +374,8 @@ function buildLoose(w, to) {
 }
 
 function buildClouds(w, h, to, y) {
-  pines.width = w; pines.height = h;
+  pines.width = w; pines.height = 48;
+  pines.style.top = `${(to - 40) * PX}px`; pines.style.height = `${48 * PX}px`;
   buildLoose(w, to);
   for (const k of [far, haze, clouds]) { k.width = w + OVER * 2; k.height = h; k.style.width = `${(w + OVER * 2) * PX}px`; k.style.left = `${-OVER * PX}px`; }
   const col = mid - halfMax(), rows = [...document.querySelectorAll("section:not(.ground)")].map((el, i) => ({ top: y(el, "top"), end: y(el, "bottom"), words: i % 2 ? 0 : 1 }));
@@ -414,7 +414,7 @@ function buildClouds(w, h, to, y) {
   }
   // Pines on the last hill, between the banks
   const { R } = kit(pines.getContext("2d")), r = dice(3);
-  for (let x = 4; x < w; x += 6 + Math.floor(r() * 9)) if (Math.abs(x - mid) > halfMax() + 6) { const tall = 12 + Math.floor(r() * 24); for (let i = 0; i < tall; i++) { const hw = Math.floor((i % 6) * 0.7 + i / 5); R(i % 6 > 3 ? "#28346c" : "#33427e", x - hw, to + 4 - tall + i, hw * 2 + 1, 1); } }
+  for (let x = 4; x < w; x += 6 + Math.floor(r() * 9)) if (Math.abs(x - mid) > halfMax() + 6) { const tall = 12 + Math.floor(r() * 24); for (let i = 0; i < tall; i++) { const hw = Math.floor((i % 6) * 0.7 + i / 5); R(i % 6 > 3 ? "#28346c" : "#33427e", x - hw, 44 - tall + i, hw * 2 + 1, 1); } }
 }
 
 // ---------- Glints and shooting stars ----------
