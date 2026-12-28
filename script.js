@@ -267,31 +267,33 @@ function buildSky() {
   buildClouds(w, h, to, y);
 }
 
-// ---------- Clouds banked up on both sides ----------
+// ---------- Moonlit shelves of cloud, and what landed on them ----------
 
-const PEACH = ["#cb76a4", "#e8a798", "#f3d0b5"], LILAC = ["#8a78b4", "#9a80b8", "#aa8bbb"], FAR = ["#4a5a9c", "#4f5fa1", "#5565a7"];
+// Light on top, body, shade, flat underside
+const NEAR = ["#eaf2ff", "#b9c8f0", "#93a3dc", "#7480c4"], MIDDLE = ["#8b9ad8", "#7685ca", "#6a77be", "#606bb2"], FAR = ["#5a70b4", "#5267ab", "#4c60a3", "#475a9b"];
 
-// One heap of cloud: a lumpy dome, lit from the top left, darker toward its feet
-function heap(rx, ry, tones, seed) {
-  const pad = 14, k = document.createElement("canvas");
-  k.width = (rx + pad) * 2; k.height = (ry + pad) * 2;
-  const c = k.getContext("2d"), r = dice(seed), X = rx + pad, Y = ry + pad;
-  const ball = (x, y, q) => { x = Math.round(x); y = Math.round(y); for (let d = -q; d <= q; d++) { const hw = Math.round(Math.sqrt((q + 0.35) ** 2 - d * d)); c.fillRect(x - hw, y + d, hw * 2 + 1, 1); } };
-  const mound = (dx, dy, size, color) => {
-    c.fillStyle = color;
-    const a = rx * size, b = ry * size, x = X + dx, y = Y + dy;
-    for (let d = -Math.round(b); d <= b; d++) { const hw = Math.round(a * Math.sqrt(Math.max(0, 1 - (d / b) ** 2))); c.fillRect(Math.round(x) - hw, Math.round(y) + d, hw * 2 + 1, 1); }
-    // Big lumps round the rim, small ones between them
-    for (let t = r(); t < 6.283; ) { const q = 3 + Math.floor(r() * Math.min(7, rx / 5)); ball(x + Math.cos(t) * (a - q * 0.35), y + Math.sin(t) * (b - q * 0.35), q); t += (q * 1.75) / ((a + b) / 2); }
-    for (let n = 0; n < rx / 3; n++) { const t = r() * 6.283; ball(x + Math.cos(t) * (a + 1), y + Math.sin(t) * (b + 1), 1 + Math.floor(r() * 3)); }
-  };
-  mound(0, 0, 1, tones[0]);
-  c.globalCompositeOperation = "source-atop";
-  mound(-rx * 0.08, -ry * 0.36, 0.98, tones[1]);
-  mound(-rx * 0.16, -ry * 0.66, 0.97, tones[2]);
-  // Curls where light meets shade
-  for (let n = 0; n < rx / 7; n++) { const t = 0.5 + r() * 1.7, x = X - rx * 0.16 + Math.cos(t) * rx * 0.86, y = Y - ry * 0.66 + Math.sin(t) * ry * 0.9, q = 2 + Math.floor(r() * 3); c.fillStyle = tones[1]; ball(x, y, q); c.fillStyle = tones[2]; ball(x - 1, y - 1, q - 1); }
-  return k;
+// A shelf runs in from the edge of the page: stepped humps on top, a flat bottom, dithered in between
+function shelf(R, side, w, tip, base, tall, tones, r) {
+  const STEP = 3, X = (x, n) => OVER + (side ? w - x - n : x), humps = [];
+  for (let x = -8; x < tip - tall * 0.5; x += tall * (0.7 + r() * 0.5)) humps.push([x, tall * (0.75 + r() * 0.55), tall * (0.55 + r() * 0.45)]);
+  humps.push([tip - tall * 0.75, tall * 0.75, tall * 0.42]);
+  const top = (x) => { let up = 0; for (const [cx, hw, hh] of humps) { const d = Math.abs(x - cx) / hw; if (d < 1) up = Math.max(up, hh * Math.sqrt(1 - d * d)); } return Math.round(up / STEP) * STEP; };
+  for (let x = -OVER; x < tip; x += STEP) {
+    const up = top(x + 1), next = top(x + 1 + STEP);
+    if (up <= 0) continue;
+    R(tones[1], X(x, STEP), base - up, STEP, up);
+    const shade = Math.min(up, Math.round(tall * 0.34));
+    for (let q = 0; q < shade; q++) for (let n = 0; n < STEP; n++) if (q < shade * 0.45 || (x + n + q) % 2 === 0) R(tones[2], X(x + n, 1), base - 1 - q, 1, 1);
+    R(tones[0], X(x, STEP), base - up, STEP, 2);
+    // The side that faces the beam catches it too
+    if (next < up) R(tones[0], X(x + STEP - 1, 1), base - up, 1, Math.min(up, up - next + 1));
+  }
+  // Underside, trailing off in strips
+  R(tones[3], X(-OVER, OVER + tip - 5), base, OVER + tip - 5, 2);
+  R(tones[3], X(-OVER, OVER + tip * 0.62), base + 2, OVER + tip * 0.62, 1);
+  R(tones[2], X(tip + 3, 7), base - 2, 7, 1);
+  if (r() < 0.6) R(tones[1], X(tip * 0.4, tip * 0.34), base + 5, tip * 0.34, 1);
+  return top;
 }
 
 function buildClouds(w, h, to, y) {
@@ -306,21 +308,29 @@ function buildClouds(w, h, to, y) {
     return col * want * (0.86 + 0.2 * Math.sin(yy / 17 + side * 2) + 0.1 * Math.sin(yy / 7 + side));
   };
   const smooth = (side, yy) => { let sum = 0; for (let d = -24; d <= 24; d += 8) sum += reach(side, yy + d); return sum / 7; };
-  const bank = (k, tones, grow, seed, top) => {
-    const c = k.getContext("2d"), r = dice(seed), scale = narrow ? 0.5 : 1;
-    const put = (side, x, yy, rx, ry) => { const img = heap(Math.round(rx), Math.round(ry), tones, 1 + Math.floor(r() * 9999)); c.drawImage(img, Math.round(OVER + (side ? w - x : x) - img.width / 2), Math.round(yy - img.height / 2)); };
-    for (const side of [0, 1]) for (let yy = top + side * 17 * scale; yy < to + 30; yy += (27 + r() * 15) * scale) {
-      const far = smooth(side, yy) + grow, rx = Math.min((24 + r() * 20) * scale, Math.max(9, far * 0.75)), ry = rx * (0.72 + r() * 0.16);
-      // Fill in behind, back to the edge of the page, then the heap you see in front
-      for (let x = -6; x < far - rx * 1.2; x += rx * 1.1) put(side, x, yy - 9 * scale + r() * 8, rx, ry);
-      put(side, far - rx, yy, rx, ry);
-      // Bits that have come loose
-      if (r() < 0.6 && !narrow) { const q = 1 + Math.floor(r() * 4), x = far + 7 + r() * 12, px = Math.round(OVER + (side ? w - x : x)), py = Math.round(yy - ry * r()); c.fillStyle = tones[2]; for (let d = -q; d <= q; d++) { const hw = Math.round(Math.sqrt((q + 0.35) ** 2 - d * d)); c.fillRect(px - hw, py + d, hw * 2 + 1, 1); } }
+  const layer = (k, tones, grow, seed, top, gap) => {
+    const { R } = kit(k.getContext("2d")), r = dice(seed), size = narrow ? 0.5 : 1;
+    for (const side of [0, 1]) for (let yy = top + side * gap * 0.5 * size; yy < to + 8; yy += gap * size * (0.8 + r() * 0.5)) {
+      const tip = (smooth(side, yy) + grow) * (0.7 + r() * 0.4);
+      if (tip > 8) shelf(R, side, w, Math.round(tip), Math.round(yy), (13 + r() * 9) * size, tones, r);
     }
   };
-  bank(haze, FAR, narrow ? 6 : 26, 5, floor + 44);
-  bank(haze, LILAC, narrow ? 3 : 12, 23, floor + 72);
-  bank(clouds, PEACH, narrow ? -2 : -6, 41, floor + 104);
+  layer(haze, FAR, narrow ? 7 : 24, 5, floor + 52, 30);
+  layer(haze, MIDDLE, narrow ? 3 : 8, 23, floor + 76, 40);
+  layer(clouds, NEAR, narrow ? -2 : -12, 41, floor + 104, 62);
+  // Office furniture that found something soft, one lot across from each window
+  if (!narrow) {
+    const c = clouds.getContext("2d"), k = kit(c), r = dice(77), wide = { desk: 32, chair: 13, cabinet: 18, rack: 18, cooler: 14, plant: 14 };
+    const lots = [["desk", "chair"], ["rack", "rack"], ["cooler", "plant"], ["cabinet", "desk"]];
+    rows.forEach((row, i) => {
+      const side = 1 - row.words, base = Math.round(row.top + (row.end - row.top) * 0.66), tip = Math.round(col * 0.84);
+      // Pick spots first, then let the cloud close over their feet
+      const seed = 300 + i * 7, dry = shelf(() => {}, side, w, tip, base, 17, NEAR, dice(seed));
+      let x = Math.round(col * 0.3);
+      for (const item of lots[i]) { const at = OVER + (side ? w - x - wide[item] : x), up = Math.max(...[...Array(wide[item] - 4)].map((_, n) => dry(x + n))); k[item](at, base - up + 3); x += wide[item] + 2; }
+      shelf(k.R, side, w, tip, base, 17, NEAR, dice(seed));
+    });
+  }
   // Pines on the last hill, between the banks
   const { R } = kit(clouds.getContext("2d")), r = dice(3);
   for (let x = 4; x < w; x += 6 + Math.floor(r() * 9)) if (Math.abs(x - mid) > halfMax() + 6) { const tall = 12 + Math.floor(r() * 24); for (let i = 0; i < tall; i++) { const hw = Math.floor((i % 6) * 0.7 + i / 5); R(i % 6 > 3 ? "#28346c" : "#33427e", OVER + x - hw, to + 4 - tall + i, hw * 2 + 1, 1); } }
