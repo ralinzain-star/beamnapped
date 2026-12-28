@@ -119,7 +119,7 @@ const THINGS = [{ sheet: "mug", at: [0.62, 0.1] }, { sheet: "laptop", at: [-0.6,
 const ship = { x: 0, y: 0, home: 0, bump: 0 };
 let crew = [], sparks = [];
 // Seconds since the page opened. The floor holds for a moment, then it does not.
-const CRACK = 0.7;
+const CRACK = 1;
 let act = calm ? Infinity : 0;
 
 const halfMax = () => Math.min(60, mid - 15);
@@ -164,16 +164,16 @@ function drop(f) {
   f.away = true;
   const { el, x, y } = slots[f.name], box = scene.getBoundingClientRect(), pet = el.classList.contains("pet"), art = el.style.getPropertyValue("--art");
   const dx = box.left + scrollX + f.x * PX - x, dy = box.top + scrollY + f.y * PX - y, size = (PX * 60) / el.offsetWidth;
-  const PULL = 1300, TOP = 1000, spin = (0.34 + ((f.phase * 3) % 1) * 0.22) * (dx > 0 ? -1 : 1);
+  const PULL = 1300, TOP = 1000, way = dx > 0 ? -1 : 1;
   const fallen = (t) => (t < TOP / PULL ? (PULL * t * t) / 2 : TOP * t - (TOP * TOP) / PULL / 2);
   let land = 0;
   while (fallen(land) < -dy) land += 0.01;
-  const whole = land + 0.6, frames = [], n = Math.ceil(whole * 30), turns = Math.max(1, Math.round(land / Math.abs(spin) / 4)) * 4;
+  const whole = land + 0.6, frames = [], n = Math.ceil(whole * 60), turns = Math.max(1, Math.round(land / 2.4));
   for (let i = 0; i <= n; i++) {
     const t = (i / n) * whole, p = Math.min(1, t / land), after = Math.max(0, t - land) / 0.6;
     // In the air they sink a little and come back up. On the grass they bounce.
     const settle = Math.sin(after * Math.PI * 2) * (1 - after) * (pet ? 0 : 26) - (pet ? Math.sin(after * Math.PI) * 16 : 0);
-    frames.push({ transform: `translate(${(dx * (1 - p * p * (3 - 2 * p))).toFixed(1)}px, ${(t < land ? dy + fallen(t) : settle).toFixed(1)}px) rotate(${Math.floor(p * turns) * 90 * Math.sign(spin)}deg) scale(${(size + (1 - size) * p).toFixed(3)})` });
+    frames.push({ transform: `translate(${(dx * (1 - p * p * (3 - 2 * p))).toFixed(1)}px, ${(t < land ? dy + fallen(t) : settle).toFixed(1)}px) rotate(${((1 - (1 - p) ** 1.5) * turns * 360 * way).toFixed(1)}deg) scale(${(size + (1 - size) * p).toFixed(3)})` });
   }
   el.style.setProperty("--art", `url(art/${f.sheet}.png)`);
   el.classList.remove("gone"); el.classList.add("falling");
@@ -243,7 +243,7 @@ function paint(now) {
   } else if (act < CRACK + 4) for (let i = 0; i < 11; i++) {
     const t = act - CRACK - ((i * 4) % 7) * 0.02, w = 7 + ((i * 5) % 4) * 2, y = floor + 5 + t * 8 + 46 * t * t;
     if (t < 0 || y > H + 12) continue;
-    v.save(); v.translate(Math.round(mid + ((i + 0.5) / 11 - 0.5) * hole * 2), Math.round(y)); v.rotate(Math.floor(t * (2 + (i % 3))) * (Math.PI / 2) * (i % 2 ? 1 : -1)); tile(-(w >> 1), w); v.restore();
+    v.save(); v.translate(Math.round(mid + ((i + 0.5) / 11 - 0.5) * hole * 2), Math.round(y)); tile(-(w >> 1), w); v.restore();
   }
 
   // Beam
@@ -262,12 +262,11 @@ function paint(now) {
     if (f.away) continue;
     const img = art[f.sheet];
     if (f.wait > 0 || !img?.naturalWidth) continue;
-    const w = f.person ? 60 : img.naturalWidth, h = img.naturalHeight, sx = f.person ? (Math.floor(now * f.pace + f.phase * 3) % 8) * 60 : 0;
+    const w = f.person ? 60 : img.naturalWidth, h = img.naturalHeight, sx = f.person ? (Math.floor(f.phase * 3) % 8) * 60 : 0;
     v.save();
-    v.translate(Math.round(f.x) + (f.state === "stand" && act > 0.25 ? Math.floor(act * 22 + f.phase) % 2 : 0), Math.round(f.y));
+    v.translate(Math.round(f.x), Math.round(f.y));
     if (f.state === "fall") {
       if (f.vy > 30) for (let i = 0; i < 3; i++) R("rgba(255,255,255,.4)", -8 + i * 8, -34 - ((i * 7 + Math.floor(now * 20)) % 9), 1, 7);
-      v.rotate((Math.floor(f.age / f.spin) % 4) * (Math.PI / 2) * (f.dir || 1));
     } else if (f.state === "lift") v.scale(1 - f.stretch * 0.45, 1 + f.stretch * 0.7);
     v.drawImage(img, sx, 0, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
     v.restore();
@@ -443,6 +442,7 @@ loadArt.then(() => {
   let size = "";
   const build = () => { buildOffice(); buildSky(); measureSlots(); if (size !== `${W} ${H}`) { size = `${W} ${H}`; start(); if (calm) still(); } paint(clock); };
   build();
+  document.body.classList.add("ready");
   new ResizeObserver(build).observe(document.body);
   if (calm) return;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(scene);
