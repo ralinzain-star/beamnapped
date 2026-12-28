@@ -24,7 +24,7 @@ canvas, img, .who, footer { image-rendering: pixelated; }
 @keyframes comet { 0% { opacity: 0; translate: 260px -75px; } 3% { opacity: 1; } 9% { opacity: .9; } 13%, 100% { opacity: 0; translate: -340px 98px; } }
 
 /* The picture arrives softly once it is drawn */
-.ready .backdrop, .ready #drop, .ready #labels { animation: arrive .45s ease-out; }
+.ready .backdrop, .ready #drop, .ready #labels { animation: arrive .25s ease-out; }
 @keyframes arrive { from { opacity: 0; } }
 
 #scene { position: relative; height: 820px; overflow: hidden; }
