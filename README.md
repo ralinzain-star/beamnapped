@@ -1,6 +1,6 @@
 # Beamnapped
 
-![An alien cat on a flying saucer beams up the boss while the office watches](art/poster.png)
+![A pixel office with a hole in its floor. The staff fall into a sky full of clouds, where an alien cat catches them](art/poster.png)
 
 Alice only wanted to send Bob a message. There was a cat in the middle. Now it is abducting the entire office.
 

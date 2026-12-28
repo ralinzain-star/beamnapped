@@ -18,20 +18,20 @@ const kit = (c) => {
   const glow = (x, y, r, color) => { for (let i = 3; i > 0; i--) { c.fillStyle = color; const s = Math.round((r * i) / 3); c.fillRect(Math.round(x) - s, Math.round(y) - Math.round(s * 0.7), s * 2, Math.round(s * 1.4)); } };
   const desk = (x, y) => {
     glow(x + 12, y - 16, 13, "rgba(240,150,60,.09)");
-    R("#305074", x, y - 10, 26, 2); R("#3d6695", x, y - 10, 26, 1); R("#1c3146", x + 1, y - 8, 2, 8); R("#1c3146", x + 23, y - 8, 2, 8); R("#243d57", x + 15, y - 8, 8, 7); R("#a8742c", x + 18, y - 5, 2, 1);
-    R("#080e15", x + 6, y - 21, 13, 9); R("#1e334a", x + 7, y - 20, 11, 7); R("#080e15", x + 11, y - 12, 3, 2);
+    R("#3b4a8f", x, y - 10, 26, 2); R("#4a5db4", x, y - 10, 26, 1); R("#242e5b", x + 1, y - 8, 2, 8); R("#242e5b", x + 23, y - 8, 2, 8); R("#2e396e", x + 15, y - 8, 8, 7); R("#a8742c", x + 18, y - 5, 2, 1);
+    R("#0e1224", x + 6, y - 21, 13, 9); R("#273160", x + 7, y - 20, 11, 7); R("#0e1224", x + 11, y - 12, 3, 2);
     // Quarterly results
     [0, 1, 1, 2, 3, 3, 4, 5].forEach((d, i) => R("#f0a050", x + 8 + i, y - 19 + d, 1, 1));
     R("#e8dcd0", x + 21, y - 13, 3, 3);
   };
-  const chair = (x, y) => { R("#0b1520", x, y - 14, 2, 9); R("#0b1520", x, y - 6, 8, 2); R("#20354b", x + 3, y - 4, 2, 3); R("#20354b", x, y - 1, 8, 1); };
-  const cabinet = (x, y) => { R("#34485d", x, y - 24, 12, 24); R("#49617a", x, y - 24, 12, 1); for (const d of [0, 8, 16]) { R("#1c2c3d", x + 1, y - 23 + d, 10, 1); R("#a8742c", x + 5, y - 19 + d, 3, 1); } R("#e8dcd0", x + 8, y - 26, 5, 2); R("#e8dcd0", x + 10, y - 17, 4, 1); };
-  const rack = (x, y) => { glow(x + 7, y - 20, 14, "rgba(240,150,60,.08)"); R("#080e15", x, y - 38, 14, 38); R("#1a2b3d", x, y - 38, 14, 1); for (let i = 0; i < 8; i++) { R("#12202f", x + 1, y - 36 + i * 4, 12, 3); R(i % 3 ? "#ff9d3c" : "#bfe4f6", x + 2, y - 35 + i * 4, 1, 1); R(i % 2 ? "#ff9d3c" : "#1e334a", x + 4, y - 35 + i * 4, 1, 1); R("#283e55", x + 7, y - 35 + i * 4, 5, 1); } };
-  const cooler = (x, y) => { R("#6696b6", x + 1, y - 22, 6, 8); R("#e6f0f6", x + 2, y - 20, 1, 4); R("#426a84", x + 1, y - 15, 6, 1); R("#b8b0b8", x, y - 14, 8, 14); R("#8a808e", x, y - 14, 1, 14); R("#0b1520", x + 2, y - 11, 4, 3); R("#6696b6", x + 3, y - 7, 1, 3); };
-  const plant = (x, y) => { R("#305176", x, y - 6, 8, 6); R("#3c6594", x, y - 6, 8, 1); R("#4c4030", x + 3, y - 14, 1, 8); R("#5c5038", x + 1, y - 13, 2, 1); R("#5c5038", x, y - 12, 1, 3); R("#5c5038", x + 5, y - 15, 2, 1); R("#5c5038", x + 7, y - 14, 1, 4); R("#5c5038", x + 9, y - 1, 2, 1); };
-  const notes = (x, y, w, h) => { const r = dice(47); for (let i = 0; i < w; i += 6) for (let j = 0; j < h; j += 6) if (r() > 0.18) { R(["#f4bc6c", "#e8894a", "#bfe4f6", "#e6f0f6"][Math.floor(r() * 4)], x + i, y + j + Math.floor(r() * 2), 4, 4); R("#2a4058", x + i + 1, y + j + 2, 2, 1); } };
+  const chair = (x, y) => { R("#111731", x, y - 14, 2, 9); R("#111731", x, y - 6, 8, 2); R("#293361", x + 3, y - 4, 2, 3); R("#293361", x, y - 1, 8, 1); };
+  const cabinet = (x, y) => { R("#414a74", x, y - 24, 12, 24); R("#586394", x, y - 24, 12, 1); for (const d of [0, 8, 16]) { R("#252d51", x + 1, y - 23 + d, 10, 1); R("#a8742c", x + 5, y - 19 + d, 3, 1); } R("#e8dcd0", x + 8, y - 26, 5, 2); R("#e8dcd0", x + 10, y - 17, 4, 1); };
+  const rack = (x, y) => { glow(x + 7, y - 20, 14, "rgba(240,150,60,.08)"); R("#0e1224", x, y - 38, 14, 38); R("#222b51", x, y - 38, 14, 1); for (let i = 0; i < 8; i++) { R("#192142", x + 1, y - 36 + i * 4, 12, 3); R(i % 3 ? "#ff9d3c" : "#bfe4f6", x + 2, y - 35 + i * 4, 1, 1); R(i % 2 ? "#ff9d3c" : "#273160", x + 4, y - 35 + i * 4, 1, 1); R("#333d6b", x + 7, y - 35 + i * 4, 5, 1); } };
+  const cooler = (x, y) => { R("#8994c7", x + 1, y - 22, 6, 8); R("#e6f0f6", x + 2, y - 20, 1, 4); R("#505fa0", x + 1, y - 15, 6, 1); R("#b8b0b8", x, y - 14, 8, 14); R("#8a808e", x, y - 14, 1, 14); R("#111731", x + 2, y - 11, 4, 3); R("#8994c7", x + 3, y - 7, 1, 3); };
+  const plant = (x, y) => { R("#3b4b91", x, y - 6, 8, 6); R("#485cb2", x, y - 6, 8, 1); R("#4c4030", x + 3, y - 14, 1, 8); R("#5c5038", x + 1, y - 13, 2, 1); R("#5c5038", x, y - 12, 1, 3); R("#5c5038", x + 5, y - 15, 2, 1); R("#5c5038", x + 7, y - 14, 1, 4); R("#5c5038", x + 9, y - 1, 2, 1); };
+  const notes = (x, y, w, h) => { const r = dice(47); for (let i = 0; i < w; i += 6) for (let j = 0; j < h; j += 6) if (r() > 0.18) { R(["#f3d0b5", "#e8a798", "#cb76a4", "#aa8bbb"][Math.floor(r() * 4)], x + i, y + j + Math.floor(r() * 2), 4, 4); R("#353f6f", x + i + 1, y + j + 2, 2, 1); } };
   const lamp = (x, y, w) => { R("#ffe6bc", x, y, w, 2); R("#7a6a54", x, y - 1, w, 1); for (let i = 0; i < 12; i += 3) { c.fillStyle = "rgba(255,206,140,.05)"; c.fillRect(Math.round(x - i), y + 2, Math.round(w + i * 2), 12 + i * 2); } };
-  const wall = (x, y, w, h, tone = "#13263a") => { R(tone, x, y, w, h); for (let i = 0; i < w; i += 22) R("rgba(0,0,0,.2)", x + i, y, 1, h); R("rgba(0,0,0,.22)", x, y + h - 9, w, 9); };
+  const wall = (x, y, w, h, tone = "#1b244d") => { R(tone, x, y, w, h); for (let i = 0; i < w; i += 22) R("rgba(0,0,0,.2)", x + i, y, 1, h); R("rgba(0,0,0,.22)", x, y + h - 9, w, 9); };
   return { R, put, glow, desk, chair, cabinet, rack, cooler, plant, notes, lamp, wall };
 };
 
@@ -48,7 +48,7 @@ function hang(name, x, y) {
 
 // ---------- The office, and the hole in its floor ----------
 
-const NIGHT = ["#2b4566", "#324d6f", "#395578", "#415e80", "#496688", "#527090", "#5c7997"];
+const NIGHT = ["#31558b", "#36588f", "#3d5b95", "#455d9b", "#4d5fa2", "#5561a9", "#5c63af", "#6467b3"];
 const scene = $("#scene"), view = $("#drop"), v = view.getContext("2d");
 const back = document.createElement("canvas"), labels = $("#labels");
 let W, H, PX, floor, mid, hole;
@@ -64,14 +64,11 @@ function buildOffice() {
   const c = back.getContext("2d"), k = kit(c), { R } = k, r = dice(13);
   labels.querySelectorAll(".sign").forEach((el) => el.remove());
 
-  // Open night under the building
-  R(NIGHT[0], 0, 0, W, H);
-  for (let i = 0; i < (W * (H - floor)) / 420; i++) R(r() < 0.3 ? "#ffffff" : "#a9c2d8", r() * W, floor + 14 + r() * (H - floor), 1, 1);
 
   // One floor of the office
-  k.wall(0, 0, W, floor, "#1d3856");
-  R("#081628", 0, 0, W, 3); R("#3a5776", 0, 3, W, 1);
-  R("#24405e", 0, floor - 3, W, 3);
+  k.wall(0, 0, W, floor, "#2a3a75");
+  R("#131935", 0, 0, W, 3); R("#475490", 0, 3, W, 1);
+  R("#2d3b76", 0, floor - 3, W, 3);
   for (const x of W > 300 ? [0.06, 0.3, 0.7, 0.94] : [0.2, 0.8]) k.lamp(W * x - 14, 5, 28);
   const side = mid - hole - 6;
   if (W > 300) {
@@ -93,13 +90,13 @@ function buildOffice() {
   for (const d of [-1, 1]) {
     for (let y = 0; y < 10; y++) {
       const edge = Math.round(hole + [0, 2, 1, 4, 3, 6, 5, 8, 7, 10][y] + (d > 0 ? y % 3 : 0)), x0 = d < 0 ? 0 : mid + edge, w = mid - edge;
-      R(y === 0 ? "#4c7196" : y < 3 ? "#2b4a6c" : y < 8 ? "#16304c" : "#081628", x0, floor + y, w, 1);
+      R(y === 0 ? "#f3d0b5" : y < 3 ? "#cb76a4" : y < 8 ? "#4a4488" : "#2c2f66", x0, floor + y, w, 1);
     }
     for (let i = 0; i < 4; i++) R("#899aac", mid + d * (hole - 2 + i) - (d < 0 ? 0 : 1), floor + 4, 1, 1);
     // Wires, one of them still live
-    [[14, 16, "#060b11"], [22, 11, "#e8893a"], [30, 20, "#060b11"]].forEach(([dx, len, color]) => { for (let i = 0; i < len; i++) R(color, mid + d * (hole + dx - Math.round(Math.sin(i / 5) * 2)), floor + 9 + i, 1, 1); });
+    [[14, 16, "#0b0f20"], [22, 11, "#e8893a"], [30, 20, "#0b0f20"]].forEach(([dx, len, color]) => { for (let i = 0; i < len; i++) R(color, mid + d * (hole + dx - Math.round(Math.sin(i / 5) * 2)), floor + 9 + i, 1, 1); });
     // Hazard tape. Facilities did what they could.
-    for (let i = 0; i < 3; i++) R(i % 2 ? "#0a141e" : "#f0a23c", mid + d * (hole + 5) + i * d * 3 - 1, floor - 9, 3, 2);
+    for (let i = 0; i < 3; i++) R(i % 2 ? "#10162e" : "#f0a23c", mid + d * (hole + 5) + i * d * 3 - 1, floor - 9, 3, 2);
     R("#acb9c8", mid + d * (hole + 4), floor - 11, 1, 11); R("#acb9c8", mid + d * (hole + 13), floor - 11, 1, 11);
   }
 }
@@ -108,7 +105,7 @@ function buildOffice() {
 
 // A spot in the beam: across (-1 to 1) and down (0 to 1). Bob is too heavy to go all the way up, so Bob stays.
 const CAST = [
-  { name: "bob", sheet: "bob", yell: "Synergyyyy!", at: [0.5, 0.15], stays: true },
+  { name: "bob", sheet: "bob", yell: "Synergyyyy!", at: [0.5, 0.25], stays: true },
   { name: "alice", sheet: "alice", yell: "Not another rounddd!", at: [-0.5, 0.2] },
   { name: "bento", sheet: "bento", yell: "It worked locallyyy!", at: [-0.62, 0.56] },
   { name: "miso", sheet: "miso", yell: "My teaaaa!", at: [0.2, 0.62] },
@@ -126,7 +123,7 @@ const label = (cls, text = "") => { const el = document.createElement("span"); e
 const shout = label("say");
 for (const f of THINGS) if (f.card) f.el = label(`card ${f.tone}`, f.card);
 
-const halfMax = () => Math.min(60, mid - 3);
+const halfMax = () => Math.min(60, mid - 15);
 // How wide the beam is at a height
 const half = (y) => Math.min(halfMax(), 12 + Math.max(0, y - (floor + 46)) * 0.62);
 const spot = (f) => { const top = floor + 68, y = top + (H - 20 - top) * f.at[1]; return [ship.x + f.at[0] * half(y) * 0.8, y]; };
@@ -190,18 +187,19 @@ const place = (el, x, y, size = 1) => { el.style.visibility = "visible"; el.styl
 
 function paint(now) {
   const { R } = kit(v);
+  v.clearRect(0, 0, W, H);
   v.drawImage(back, 0, 0);
   // A bad tube flickers, and so does the live wire
   if (!calm && Math.sin(now * 23) * Math.sin(now * 3.1) > 0.55) R("rgba(4,12,26,.2)", 0, 4, mid - hole, floor - 4);
   if (!calm && Math.sin(now * 17) * Math.sin(now * 2.3) > 0.6) for (const [dx, dy] of [[0, 0], [-2, 1], [2, 2], [0, 3]]) R("#ffd694", mid + hole + 22 + dx, floor + 20 + dy, 1, 1);
   // Paperwork and crumbs keep coming down
-  for (let i = 0; i < 16; i++) { const p = (i * 0.618 + (calm ? 0 : now * (0.07 + (i % 4) * 0.02))) % 1, x = mid + Math.sin(i * 5.1) * hole * 0.95 + Math.sin(now * 1.6 + i) * 5, y = floor + 2 + p * (H - floor); if (i % 3) R(i % 2 ? "#e8dcd0" : "#d2d9e0", x, y, Math.sin(now * 3 + i) > 0 ? 4 : 3, Math.sin(now * 3 + i) > 0 ? 2 : 4); else R("#3a5776", x, y, 2, 2); }
+  for (let i = 0; i < 16; i++) { const p = (i * 0.618 + (calm ? 0 : now * (0.07 + (i % 4) * 0.02))) % 1, x = mid + Math.sin(i * 5.1) * hole * 0.95 + Math.sin(now * 1.6 + i) * 5, y = floor + 2 + p * (H - floor); if (i % 3) R(i % 2 ? "#e8dcd0" : "#d2d9e0", x, y, Math.sin(now * 3 + i) > 0 ? 4 : 3, Math.sin(now * 3 + i) > 0 ? 2 : 4); else R("#475490", x, y, 2, 2); }
 
   // Beam
   const top = Math.round(ship.y) + 6;
   for (let y = top; y < H; y++) {
     const f = Math.floor(((y - top) / (H - top)) * 10) / 10, h = Math.round(half(y));
-    R(`rgba(${168 - f * 22},${214 - f * 14},${240 - f * 8},${0.6 - f * 0.24})`, ship.x + (mid - ship.x) * ((y - top) / (H - top)) - h, y, h * 2, 1);
+    R(`rgba(${190 - f * 6},${226 - f * 4},250,${0.62 - f * 0.3})`, ship.x + (mid - ship.x) * ((y - top) / (H - top)) - h, y, h * 2, 1);
   }
   for (let i = 0; i < 18; i++) { const p = (i * 0.37 + (calm ? 0 : now * 0.2)) % 1, y = H - p * (H - top); R(i % 3 ? "#e2f4ff" : "#ffffff", ship.x + Math.sin(i * 7) * half(y) * 0.85, y, 1, i % 4 ? 1 : 2); }
 
@@ -235,30 +233,110 @@ function paint(now) {
   } else shout.style.visibility = "hidden";
 }
 
-// ---------- The wild, all the way down ----------
+// ---------- Sky: grid, planets, stars ----------
 
-const wild = $("#wild");
-function buildWild() {
+const sky = $("#sky"), haze = $("#haze"), clouds = $("#clouds"), OVER = 12;
+
+function buildSky() {
   const page = document.body.getBoundingClientRect(), S = PX;
-  const w = wild.width = Math.ceil(page.width / S), h = wild.height = Math.ceil(page.height / S);
-  const { R } = kit(wild.getContext("2d")), r = dice(7);
+  const w = sky.width = Math.ceil(page.width / S), h = sky.height = Math.ceil(page.height / S);
+  const c = sky.getContext("2d"), { R } = kit(c), r = dice(7);
   const y = (el, edge) => Math.round((el.getBoundingClientRect()[edge] - page.top) / S);
-  const from = y($("main"), "top"), to = y($(".ground"), "bottom"), at = (i) => from + ((to - from) * i) / NIGHT.length;
+  const from = y($("main"), "top"), to = y($(".ground"), "bottom");
+  // Blue into violet, each band dithered into the next
+  const bands = NIGHT.length, at = (i) => Math.round(floor + ((to - floor) * i) / bands);
   R(NIGHT[0], 0, 0, w, h);
-  NIGHT.forEach((color, i) => { R(color, 0, at(i), w, h); if (i) for (let x = 0; x < w; x += 4) R(color, x, at(i) - 2, 2, 2); });
-  const words = [...document.querySelectorAll(".file")].map((el) => { const q = el.getBoundingClientRect(); return [(q.left - page.left) / S - 3, (q.top - page.top) / S - 3, (q.right - page.left) / S + 3, (q.bottom - page.top) / S + 3]; });
-  for (let i = 0; i < (w * (to - from)) / 420; i++) { const color = r() < 0.3 ? "#ffffff" : "#c0d4e4", sx = r() * w, sy = from + (r() ** 1.3) * (to - from - 60); if (!words.some(([a, b, c, d]) => sx > a && sx < c && sy > b && sy < d)) R(color, sx, sy, 1, 1); }
-  // Moon, off to the side, minding its own business
-  if (w > 260) { const mx = Math.round(w * 0.16), my = from + 46; for (let dy = -17; dy <= 17; dy++) { const hw = Math.round(Math.sqrt(17.5 * 17.5 - dy * dy)); R("#f4f1e6", mx - hw, my + dy, hw * 2, 1); R("#cfd6da", mx - hw, my + dy, Math.max(2, hw - 9), 1); } for (const [a, b, s] of [[3, -6, 4], [8, 4, 3], [-1, 7, 5]]) R("#cfd6da", mx + a, my + b, s, s - 1); }
-  // Hills, then pines, then the meadow
-  const ridge = (color, base, size, seed) => { for (let x = 0; x < w; x++) { const up = Math.round(size * (Math.sin(x / 47 + seed) * 0.5 + Math.sin(x / 19 + seed * 2) * 0.22 + 0.8)); R(color, x, base - up, 1, h); } };
-  ridge("#2c5078", to - 34, 26, 1); ridge("#1d3e63", to - 20, 20, 4);
-  const pine = (x, base, tall) => { for (let i = 0; i < tall; i++) { const hw = Math.floor((i % 6) * 0.7 + i / 5); R(i % 6 > 3 ? "#0f2744" : "#15314f", x - hw, base - tall + i, hw * 2 + 1, 1); } };
-  for (let x = 6; x < w; x += 7 + Math.floor(r() * 12)) if (Math.abs(x - w / 2) > halfMax() + 12) pine(x, to + 4, 16 + Math.floor(r() * 26));
-  // The same beam, down to the grass
-  const bw = halfMax(), m = w / 2;
-  for (let i = from; i < to; i++) { const f = Math.floor(((i - from) / (to - from)) * 14) / 14; R(`rgba(146,200,232,${0.36 - f * 0.14})`, m - bw, i, bw * 2, 1); }
+  for (let i = 1; i < bands; i++) {
+    R(NIGHT[i], 0, at(i), w, h);
+    for (let row = 1; row < 7; row++) for (let x = (row * 3) % (row + 1); x < w; x += row + 1) R(NIGHT[i], x, at(i) - row, 1, 1);
+  }
+  for (let x = Math.round(w / 2) % 18; x < w; x += 18) R("rgba(255,255,255,.055)", x, 0, 1, h);
+  for (let yy = 8; yy < h; yy += 18) R("rgba(255,255,255,.055)", 0, yy, w, 1);
+  const disc = (x, yy, rad, color) => { for (let d = -rad; d <= rad; d++) { const hw = Math.round(Math.sqrt((rad + 0.4) ** 2 - d * d)); R(color, x - hw, yy + d, hw * 2 + 1, 1); } };
+  const span = to - floor;
+  for (const [px, py, rad, a] of [[0.76, 0.075, 23, 0.3], [0.66, 0.035, 11, 0.28], [0.24, 0.05, 5, 0.3], [0.15, 0.2, 13, 0.22], [0.27, 0.27, 4, 0.3], [0.8, 0.36, 9, 0.2], [0.2, 0.52, 16, 0.18], [0.74, 0.6, 5, 0.26], [0.3, 0.74, 8, 0.18]]) disc(Math.round(w * px), Math.round(floor + 20 + span * py), w < 200 ? Math.ceil(rad * 0.6) : rad, `rgba(214,220,240,${a})`);
+  for (let i = 0; i < (w * span) / 650; i++) R(r() < 0.4 ? "#eef0fa" : "rgba(200,210,240,.5)", r() * w, floor + 12 + r() * span, 1, 1);
+
+  // The beam goes on down to the grass, softer the further it gets
+  const bw = halfMax(), m = Math.round(w / 2);
+  for (let i = from; i < to; i++) {
+    const f = Math.floor(((i - from) / (to - from)) * 16) / 16;
+    R(`rgba(184,222,250,${0.32 - f * 0.19})`, m - bw, i, bw * 2, 1);
+    R(`rgba(230,244,255,${0.2 - f * 0.12})`, m - bw, i, 1, 1); R(`rgba(230,244,255,${0.2 - f * 0.12})`, m + bw - 1, i, 1, 1);
+  }
+  buildClouds(w, h, to, y);
 }
+
+// ---------- Clouds banked up on both sides ----------
+
+const PEACH = ["#cb76a4", "#e8a798", "#f3d0b5"], LILAC = ["#8a78b4", "#9a80b8", "#aa8bbb"], FAR = ["#4a5a9c", "#4f5fa1", "#5565a7"];
+
+// One heap of cloud: a lumpy dome, lit from the top left, darker toward its feet
+function heap(rx, ry, tones, seed) {
+  const pad = 14, k = document.createElement("canvas");
+  k.width = (rx + pad) * 2; k.height = (ry + pad) * 2;
+  const c = k.getContext("2d"), r = dice(seed), X = rx + pad, Y = ry + pad;
+  const ball = (x, y, q) => { x = Math.round(x); y = Math.round(y); for (let d = -q; d <= q; d++) { const hw = Math.round(Math.sqrt((q + 0.35) ** 2 - d * d)); c.fillRect(x - hw, y + d, hw * 2 + 1, 1); } };
+  const mound = (dx, dy, size, color) => {
+    c.fillStyle = color;
+    const a = rx * size, b = ry * size, x = X + dx, y = Y + dy;
+    for (let d = -Math.round(b); d <= b; d++) { const hw = Math.round(a * Math.sqrt(Math.max(0, 1 - (d / b) ** 2))); c.fillRect(Math.round(x) - hw, Math.round(y) + d, hw * 2 + 1, 1); }
+    // Big lumps round the rim, small ones between them
+    for (let t = r(); t < 6.283; ) { const q = 3 + Math.floor(r() * Math.min(7, rx / 5)); ball(x + Math.cos(t) * (a - q * 0.35), y + Math.sin(t) * (b - q * 0.35), q); t += (q * 1.75) / ((a + b) / 2); }
+    for (let n = 0; n < rx / 3; n++) { const t = r() * 6.283; ball(x + Math.cos(t) * (a + 1), y + Math.sin(t) * (b + 1), 1 + Math.floor(r() * 3)); }
+  };
+  mound(0, 0, 1, tones[0]);
+  c.globalCompositeOperation = "source-atop";
+  mound(-rx * 0.08, -ry * 0.36, 0.98, tones[1]);
+  mound(-rx * 0.16, -ry * 0.66, 0.97, tones[2]);
+  // Curls where light meets shade
+  for (let n = 0; n < rx / 7; n++) { const t = 0.5 + r() * 1.7, x = X - rx * 0.16 + Math.cos(t) * rx * 0.86, y = Y - ry * 0.66 + Math.sin(t) * ry * 0.9, q = 2 + Math.floor(r() * 3); c.fillStyle = tones[1]; ball(x, y, q); c.fillStyle = tones[2]; ball(x - 1, y - 1, q - 1); }
+  return k;
+}
+
+function buildClouds(w, h, to, y) {
+  for (const k of [haze, clouds]) { k.width = w + OVER * 2; k.height = h; k.style.width = `${(w + OVER * 2) * PX}px`; k.style.left = `${-OVER * PX}px`; }
+  const col = mid - halfMax(), rows = [...document.querySelectorAll("section:not(.ground)")].map((el, i) => ({ top: y(el, "top"), end: y(el, "bottom"), words: i % 2 ? 0 : 1 }));
+  const narrow = col < 30, ground = y($(".ground"), "top");
+  // How far a bank reaches in from its edge: low behind a window, high across from one
+  const reach = (side, yy) => {
+    if (narrow) return 13 + Math.sin(yy / 31 + side * 2.4) * 5;
+    const row = rows.find((q) => yy >= q.top && yy < q.end);
+    const want = yy > ground ? 0.95 : row ? (row.words === side ? 0.36 : 0.86) : Math.min(0.62, ((yy - floor) / 90) * 0.62);
+    return col * want * (0.86 + 0.2 * Math.sin(yy / 17 + side * 2) + 0.1 * Math.sin(yy / 7 + side));
+  };
+  const smooth = (side, yy) => { let sum = 0; for (let d = -24; d <= 24; d += 8) sum += reach(side, yy + d); return sum / 7; };
+  const bank = (k, tones, grow, seed, top) => {
+    const c = k.getContext("2d"), r = dice(seed), scale = narrow ? 0.5 : 1;
+    const put = (side, x, yy, rx, ry) => { const img = heap(Math.round(rx), Math.round(ry), tones, 1 + Math.floor(r() * 9999)); c.drawImage(img, Math.round(OVER + (side ? w - x : x) - img.width / 2), Math.round(yy - img.height / 2)); };
+    for (const side of [0, 1]) for (let yy = top + side * 17 * scale; yy < to + 30; yy += (27 + r() * 15) * scale) {
+      const far = smooth(side, yy) + grow, rx = Math.min((24 + r() * 20) * scale, Math.max(9, far * 0.75)), ry = rx * (0.72 + r() * 0.16);
+      // Fill in behind, back to the edge of the page, then the heap you see in front
+      for (let x = -6; x < far - rx * 1.2; x += rx * 1.1) put(side, x, yy - 9 * scale + r() * 8, rx, ry);
+      put(side, far - rx, yy, rx, ry);
+      // Bits that have come loose
+      if (r() < 0.6 && !narrow) { const q = 1 + Math.floor(r() * 4), x = far + 7 + r() * 12, px = Math.round(OVER + (side ? w - x : x)), py = Math.round(yy - ry * r()); c.fillStyle = tones[2]; for (let d = -q; d <= q; d++) { const hw = Math.round(Math.sqrt((q + 0.35) ** 2 - d * d)); c.fillRect(px - hw, py + d, hw * 2 + 1, 1); } }
+    }
+  };
+  bank(haze, FAR, narrow ? 6 : 26, 5, floor + 44);
+  bank(haze, LILAC, narrow ? 3 : 12, 23, floor + 72);
+  bank(clouds, PEACH, narrow ? -2 : -6, 41, floor + 104);
+  // Pines on the last hill, between the banks
+  const { R } = kit(clouds.getContext("2d")), r = dice(3);
+  for (let x = 4; x < w; x += 6 + Math.floor(r() * 9)) if (Math.abs(x - mid) > halfMax() + 6) { const tall = 12 + Math.floor(r() * 24); for (let i = 0; i < tall; i++) { const hw = Math.floor((i % 6) * 0.7 + i / 5); R(i % 6 > 3 ? "#28346c" : "#33427e", OVER + x - hw, to + 4 - tall + i, hw * 2 + 1, 1); } }
+}
+
+// ---------- Glints and shooting stars ----------
+
+function buildGlints() {
+  const box = $("#glints"), r = dice(19), pic = (w, h, draw) => { const k = document.createElement("canvas"); k.width = w; k.height = h; draw(kit(k.getContext("2d")).R); return k.toDataURL(); };
+  const star = pic(7, 7, (R) => { R("rgba(255,255,255,.45)", 3, 0, 1, 7); R("rgba(255,255,255,.45)", 0, 3, 7, 1); R("#fff", 3, 2, 1, 3); R("#fff", 2, 3, 3, 1); });
+  const comet = pic(90, 28, (R) => { for (let i = 0; i < 30; i++) R(`rgba(255,255,255,${(1 - i / 30) ** 1.4})`, i * 3, 26 - Math.floor(i * 0.86), 4, i < 9 ? 2 : 1); });
+  const add = (src, cls, w, x, y, wait) => { const el = new Image(); el.src = src; el.alt = ""; el.className = cls; el.style.cssText = `width:${w * 4}px;left:${x}%;top:${y}%;animation-delay:${wait}s`; box.append(el); };
+  for (let i = 0; i < 22; i++) add(star, "glint", 7, 8 + r() * 84, 4 + r() * 84, -r() * 6);
+  [[52, 22, 0], [12, 37, -5], [62, 52, -9], [18, 68, -3]].forEach(([x, y, d]) => add(comet, "comet", 90, x, y, d));
+}
+buildGlints();
 
 // ---------- Go ----------
 
@@ -272,7 +350,7 @@ loadArt.then(() => {
   // Without motion: one still frame
   const still = () => { for (let i = 0; i < 200; i++) { clock += 0.02; step(0.02, clock); } paint(clock); };
   let size = "";
-  const build = () => { buildOffice(); buildWild(); if (size !== `${W} ${H}`) { size = `${W} ${H}`; start(); if (calm) still(); } paint(clock); };
+  const build = () => { buildOffice(); buildSky(); if (size !== `${W} ${H}`) { size = `${W} ${H}`; start(); if (calm) still(); } paint(clock); };
   build();
   new ResizeObserver(build).observe(document.body);
   if (calm) return;
