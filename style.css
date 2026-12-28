@@ -29,6 +29,13 @@ canvas, img, .who, footer { image-rendering: pixelated; }
 h1 { font-size: clamp(min(48px, 13vw), 8vw, 96px); line-height: 1; font-weight: 900; letter-spacing: -.02em; color: #fff; }
 h2 { font-size: 40px; line-height: 1.1; font-weight: 800; color: var(--sun); }
 
+/* Outlined while there is nothing to open yet, solid once it has somewhere to go */
+.cta { display: inline-block; margin-top: 10px; padding: 10px 26px 12px; background: var(--ink); color: var(--sun); font-size: 19px; line-height: 1.4; font-weight: 800; text-decoration: none; box-shadow: 0 -4px var(--sun), 0 4px var(--sun), -4px 0 var(--sun), 4px 0 var(--sun); }
+.cta[href] { background: var(--sun); color: var(--ink); }
+.cta[href]:hover { background: #ffd987; }
+.cta[href]:active { translate: 0 4px; }
+.cta:focus-visible { outline: 3px solid #fff; outline-offset: 7px; }
+
 /* Everything anyone says in this office comes in a window */
 .window { border: 4px solid var(--paper); background: var(--glass); }
 .window > * { padding: 0 22px; }
@@ -112,7 +119,8 @@ section:nth-of-type(even) .file { grid-area: 1 / 1; }
 @keyframes pet { to { background-position-x: 133.333%; } }
 
 footer { position: relative; padding: calc(var(--u) * 22 + 28px) 24px 40px; text-align: center; background: url(art/meadow.png) center top / calc(var(--u) * 480) calc(var(--u) * 22) repeat-x, linear-gradient(#0000 calc(var(--u) * 16), var(--ink) 0); }
-footer a { color: var(--sun); display: inline-block; padding: 8px; }
+footer a:not(.cta) { color: var(--sun); display: inline-block; padding: 8px; }
+footer .cta { margin: 16px 0 20px; }
 
 @media (max-width: 1080px) {
   :root { --u: 5px; --beam: 400px; }

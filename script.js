@@ -1,6 +1,10 @@
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (q) => document.querySelector(q);
 
+// Paste the Chrome Web Store address here once the extension is approved. Both buttons switch on by themselves.
+const STORE = "";
+if (STORE) for (const a of document.querySelectorAll(".cta")) { a.href = STORE; a.textContent = "Add to Chrome"; }
+
 // ---------- Art ----------
 
 const art = {};
