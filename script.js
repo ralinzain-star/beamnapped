@@ -105,12 +105,12 @@ function buildOffice() {
 
 // A spot in the beam: across (-1 to 1) and down (0 to 1). Bob is too heavy to go all the way up, so Bob stays.
 const CAST = [
-  { name: "bob", sheet: "bob", yell: "Synergyyyy!", at: [0.5, 0.25], stays: true },
-  { name: "alice", sheet: "alice", yell: "Not another rounddd!", at: [-0.5, 0.2] },
-  { name: "bento", sheet: "bento", yell: "It worked locallyyy!", at: [-0.62, 0.56] },
-  { name: "miso", sheet: "miso", yell: "My teaaaa!", at: [0.2, 0.62] },
-  { name: "cow", sheet: "cow-lift", yell: "Moo. Moo.", at: [0.68, 0.92] },
-  { name: "cat", sheet: "cat-lift", yell: "Nyaaargh!", at: [-0.6, 0.9] },
+  { name: "bob", sheet: "bob", pace: 6, yell: "Synergyyyy!", at: [0.5, 0.25], stays: true },
+  { name: "alice", sheet: "alice", pace: 11, yell: "Not another rounddd!", at: [-0.5, 0.2] },
+  { name: "bento", sheet: "bento", pace: 10, yell: "It worked locallyyy!", at: [-0.62, 0.56] },
+  { name: "miso", sheet: "miso", pace: 7, yell: "My teaaaa!", at: [0.2, 0.62] },
+  { name: "cow", sheet: "cow-lift", pace: 3, yell: "Moo. Moo.", at: [0.68, 0.92] },
+  { name: "cat", sheet: "cat-lift", pace: 18, yell: "Nyaaargh!", at: [-0.6, 0.9] },
 ];
 const THINGS = [
   { sheet: "mug", at: [1.3, 0.3] }, { sheet: "laptop", at: [-1.15, 0.3] }, { sheet: "boba", at: [1.1, 0.62] },
@@ -207,13 +207,16 @@ function paint(now) {
     if (f.el) { if (f.wait > 0 || f.y < floor + 10) f.el.style.visibility = "hidden"; else { const w = f.el.offsetWidth / PX / 2 + 2; place(f.el, Math.max(w, Math.min(W - w, f.x)), f.y, 1 - f.stretch); } continue; }
     const img = art[f.sheet];
     if (f.wait > 0 || !img?.naturalWidth) continue;
-    const w = f.person ? 60 : img.naturalWidth, h = img.naturalHeight, sx = f.person ? (Math.floor(now * (f.state === "run" ? 14 : 9) + f.phase * 3) % 8) * 60 : 0;
+    const w = f.person ? 60 : img.naturalWidth, h = img.naturalHeight, sx = f.person ? (Math.floor(now * (f.state === "run" ? 14 : f.pace) + f.phase * 3) % 8) * 60 : 0;
     v.save();
     v.translate(Math.round(f.x), Math.round(f.y));
     if (f.state === "fall") {
       if (f.vy > 30) for (let i = 0; i < 3; i++) R("rgba(255,255,255,.4)", -8 + i * 8, -34 - ((i * 7 + Math.floor(now * 20)) % 9), 1, 7);
       v.rotate((Math.floor(f.age / f.spin) % 4) * (Math.PI / 2) * (f.dir || 1));
     } else if (f.state === "lift") v.scale(1 - f.stretch * 0.45, 1 + f.stretch * 0.7);
+    // The cow turns over slowly and does not mind. The cat cannot decide which way is out.
+    else if (f.name === "cow" && f.state === "float") v.rotate((Math.floor(now / 1.6) % 4) * (Math.PI / 2));
+    else if (f.name === "cat" && f.state === "float" && Math.floor(now / 0.9) % 2) v.scale(-1, 1);
     if (f.state === "run" && f.dir < 0) v.scale(-1, 1);
     v.drawImage(img, sx, 0, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
     v.restore();
