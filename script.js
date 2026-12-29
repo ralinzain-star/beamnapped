@@ -52,9 +52,6 @@ const NIGHT = ["#31558b", "#36588f", "#3d5b95", "#455d9b", "#4d5fa2", "#5561a9",
 const scene = $("#scene"), view = $("#drop"), v = view.getContext("2d");
 const back = document.createElement("canvas"), labels = $("#labels");
 let W, H, PX, floor, mid, hole;
-// What stood on the left. That whole side of the floor goes, so its furniture goes with it.
-const doomed = document.createElement("canvas"), TALL = 60;
-let pieces = [];
 
 function buildOffice() {
   const box = scene.getBoundingClientRect();
@@ -87,19 +84,17 @@ function buildOffice() {
   }
   // Furniture as far as the hole
   const wide = { desk: 32, chair: 13, cabinet: 18, rack: 20, cooler: 14, plant: 15 };
-  const row = (kit, items, from, dir, room, base) => { let used = 0; return items.flatMap((it) => { if (used + wide[it] > room) return []; const x = Math.round(dir > 0 ? from + used : from - used - wide[it]); kit[it](x, base); used += wide[it]; return [{ x, w: wide[it] }]; }); };
-  row(k, ["rack", "rack", "desk", "cooler"], W - 2, -1, side, floor);
-  doomed.width = W; doomed.height = TALL;
-  pieces = row(kit(doomed.getContext("2d")), ["plant", "desk", "chair", "cooler", "cabinet"], 4, 1, side, TALL);
+  const row = (items, from, dir, room) => { let used = 0; for (const it of items) { if (used + wide[it] > room) continue; const x = dir > 0 ? from + used : from - used - wide[it]; k[it](Math.round(x), floor); used += wide[it]; } };
+  row(["plant", "desk", "chair", "cooler", "cabinet"], 4, 1, side);
+  row(["rack", "rack", "desk", "cooler"], W - 2, -1, side);
 
-  // What is left of the floor: the right side, snapped off, with the wiring hanging out
-  {
-    const d = 1;
+  // Floor slab, snapped off around the hole, with the wiring hanging out
+  for (const d of [-1, 1]) {
     for (let y = 0; y < 10; y++) {
-      const edge = Math.round(hole + [0, 2, 1, 4, 3, 6, 5, 8, 7, 10][y] + (y % 3)), x0 = mid + edge, w = mid - edge;
+      const edge = Math.round(hole + [0, 2, 1, 4, 3, 6, 5, 8, 7, 10][y] + (d > 0 ? y % 3 : 0)), x0 = d < 0 ? 0 : mid + edge, w = mid - edge;
       R(y === 0 ? "#f3d0b5" : y < 3 ? "#cb76a4" : y < 8 ? "#4a4488" : "#2c2f66", x0, floor + y, w, 1);
     }
-    for (let i = 0; i < 4; i++) R("#899aac", mid + d * (hole - 2 + i) - 1, floor + 4, 1, 1);
+    for (let i = 0; i < 4; i++) R("#899aac", mid + d * (hole - 2 + i) - (d < 0 ? 0 : 1), floor + 4, 1, 1);
     // Wires, one of them still live
     [[14, 16, "#0b0f20"], [22, 11, "#e8893a"], [30, 20, "#0b0f20"]].forEach(([dx, len, color]) => { for (let i = 0; i < len; i++) R(color, mid + d * (hole + dx - Math.round(Math.sin(i / 5) * 2)), floor + 9 + i, 1, 1); });
     // Hazard tape. Facilities did what they could.
@@ -206,9 +201,9 @@ function start() {
   });
 }
 
-// Swallowed things slide back in off the end of the floor
+// Swallowed things slide back in through the hole
 function leave(f) {
-  const dir = -1;
+  const dir = f.at[0] < 0 ? 1 : -1;
   Object.assign(f, { dir, glide: false, state: "fall", x: mid - dir * (hole - 14), y: floor - 6, vy: 0, spin: 0.5 + Math.random() * 0.3, age: 0, stretch: 0, hold: 9 + Math.random() * 10 });
 }
 
@@ -300,18 +295,14 @@ function paint(now) {
   for (let i = 0; i < 16; i++) { const p = (i * 0.618 + (calm ? 0 : now * (0.07 + (i % 4) * 0.02))) % 1, x = mid + Math.sin(i * 5.1) * hole * 0.95 + Math.sin(now * 1.6 + i) * 5, y = floor + 2 + p * (H - floor); if (i % 3) R(i % 2 ? "#e8dcd0" : "#d2d9e0", x, y, Math.sin(now * 3 + i) > 0 ? 4 : 3, Math.sin(now * 3 + i) > 0 ? 2 : 4); else R("#475490", x, y, 2, 2); }
 
   // The floor: whole, then cracked, then in pieces
-  const from = Math.min(W - 1, Math.round(mid + hole + 17)), span = mid + hole, bits = Math.round(span / 10), tile = (x, w, h = 10) => v.drawImage(back, from, floor, 1, h, x, -5, w, h);
+  const from = Math.max(0, Math.round(mid - hole - 17)), tile = (x, w, h = 10) => v.drawImage(back, from, floor, 1, h, x, -5, w, h);
   if (act < CRACK) {
-    v.save(); v.translate(0, floor + 5); tile(0, Math.round(span + 14)); v.restore();
-    v.drawImage(doomed, 0, floor - TALL);
-    for (const [at, lean] of [[-2.1, -1], [-1.3, 1], [-0.55, 1], [0.1, -1], [0.6, 1]]) for (let i = 0; i < Math.min(10, (act / CRACK) * 16 - 3); i++) R("#141a38", mid + at * hole + lean * i * 0.6 + (i % 3), floor + i, i % 4 ? 1 : 3, 1);
-  } else if (act < CRACK + 4) {
-    pieces.forEach(({ x, w }, i) => { const t = Math.max(0, act - CRACK - 0.05 - ((i * 3) % 5) * 0.05), y = floor - TALL + 8 * t + 46 * t * t; if (y < H) v.drawImage(doomed, x, 0, w, TALL, x, Math.round(y), w, TALL); });
-    for (let i = 0; i < bits; i++) {
+    v.save(); v.translate(0, floor + 5); tile(Math.round(mid - hole - 14), Math.round(hole * 2 + 28)); v.restore();
+    for (const [at, lean] of [[-0.55, 1], [0.1, -1], [0.6, 1]]) for (let i = 0; i < Math.min(10, (act / CRACK) * 16 - 3); i++) R("#141a38", mid + at * hole + lean * i * 0.6 + (i % 3), floor + i, i % 4 ? 1 : 3, 1);
+  } else if (act < CRACK + 4) for (let i = 0; i < 11; i++) {
     const t = act - CRACK - ((i * 4) % 7) * 0.02, w = 7 + ((i * 5) % 4) * 2, y = floor + 5 + t * 8 + 46 * t * t;
     if (t < 0 || y > H + 12) continue;
-    v.save(); v.translate(Math.round(((i + 0.5) / bits) * span), Math.round(y)); v.rotate(Math.floor(t * (2 + (i % 3))) * (Math.PI / 2) * (i % 2 ? 1 : -1)); tile(-(w >> 1), w); v.restore();
-    }
+    v.save(); v.translate(Math.round(mid + ((i + 0.5) / 11 - 0.5) * hole * 2), Math.round(y)); v.rotate(Math.floor(t * (2 + (i % 3))) * (Math.PI / 2) * (i % 2 ? 1 : -1)); tile(-(w >> 1), w); v.restore();
   }
 
   // Beam
