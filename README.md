@@ -40,7 +40,7 @@ The whole extension is in [`extension/`](extension/). Plain JavaScript, no build
 
 ## Privacy
 
-It collects nothing. [Read the privacy policy](https://ralinzain-star.github.io/beamnapped/privacy/).
+The extension collects nothing. This website counts visits with Microsoft Clarity. [Read the privacy policy](https://ralinzain-star.github.io/beamnapped/privacy/).
 
 ## Adding pages to this website
 

@@ -609,3 +609,19 @@ document.querySelectorAll(".demos [data-film]").forEach((b) => {
 document.querySelector("#film-close").addEventListener("click", () => film.close());
 film.addEventListener("click", (e) => { if (e.target === film) film.close(); });
 film.addEventListener("close", () => { reel.pause(); reel.removeAttribute("src"); reel.load(); hush(); });
+
+// ---------- Visits, counted by Microsoft Clarity ----------
+
+// The project ID from clarity.microsoft.com. Nothing loads while this is empty, or on a copy opened from a computer.
+const CLARITY = "100saf4bs7v";
+if (CLARITY && location.hostname === "ralinzain-star.github.io") {
+  window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+  // No cookies, so every visit stands on its own
+  window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
+  document.head.append(Object.assign(document.createElement("script"), { async: true, src: `https://www.clarity.ms/tag/${CLARITY}` }));
+  const count = (query, name) => document.querySelectorAll(query).forEach((el) => el.addEventListener("click", () => window.clarity("event", name)));
+  count(".cta", "add_to_chrome");
+  count(".coffee", "buy_coffee");
+  count("[data-film]", "watch_demo");
+  $("#wish").addEventListener("submit", () => window.clarity("event", "send_wish"));
+}
