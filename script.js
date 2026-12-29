@@ -113,6 +113,29 @@ const CAST = [
 // Loose things the saucer picks up. A spot in the beam: across (-1 to 1) and down (0 to 1).
 const THINGS = [{ sheet: "mug", at: [0.62, 0.1] }, { sheet: "laptop", at: [-0.6, 0.55] }];
 const ship = { x: 0, y: 0, home: 0, bump: 0 };
+// Dragging the saucer. It only goes so far, then it springs home. The beam swings after it, and everyone in the beam after that.
+const pull = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, held: false }, grab = $("#grab");
+const chain = [{ el: null }, ...[...document.querySelectorAll(".lifted")].map((el) => ({ el }))].map((c) => ({ ...c, x: 0, y: 0, vx: 0, vy: 0 }));
+const spring = (o, x, y, k, d, dt) => { o.vx += ((x - o.x) * k - o.vx * d) * dt; o.vy += ((y - o.y) * k - o.vy * d) * dt; o.x += o.vx * dt; o.y += o.vy * dt; };
+const swinging = () => pull.held || [pull, ...chain].some((o) => Math.abs(o.x) + Math.abs(o.y) + Math.abs(o.vx) + Math.abs(o.vy) > 0.2);
+function swing(dt) {
+  if (pull.held) spring(pull, pull.tx, pull.ty, 420, 38, dt); else spring(pull, 0, 0, 70, 10, dt);
+  chain.forEach((c, i) => {
+    const lead = i ? chain[i - 1] : pull;
+    spring(c, lead.x, lead.y * (i ? 1 : 0.8), 110, 15, dt);
+    const still = Math.abs(c.x) + Math.abs(c.y) < 0.1;
+    (c.el || ray).style.translate = still ? "" : `${(c.x * PX).toFixed(1)}px ${c.el ? (c.y * PX).toFixed(1) : 0}px`;
+  });
+}
+{
+  let from = null;
+  // A soft wall: the further out, the less it gives
+  const soft = (d, max) => max * Math.tanh(d / PX / max);
+  grab.addEventListener("pointerdown", (e) => { from = [e.clientX - pull.x * PX, e.clientY - pull.y * PX]; pull.tx = pull.x; pull.ty = pull.y; pull.held = true; grab.setPointerCapture(e.pointerId); grab.classList.add("held", "used"); if (!tune.asked) music(true); });
+  grab.addEventListener("pointermove", (e) => { if (!pull.held) return; const dy = e.clientY - from[1]; pull.tx = soft(e.clientX - from[0], Math.min(18, mid * 0.2)); pull.ty = soft(dy, dy < 0 ? 9 : 14); });
+  for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) grab.addEventListener(end, () => { pull.held = false; grab.classList.remove("held"); });
+}
+
 let crew = [], sparks = [];
 // Seconds since the page opened. The floor holds for a moment, then it does not.
 const CRACK = 0.7;
@@ -120,8 +143,8 @@ let act = calm ? Infinity : 0;
 
 const halfMax = () => Math.min(60, mid - 15);
 // How wide the beam is at a height
-const half = (y) => Math.min(halfMax(), 12 + Math.max(0, y - (floor + 46)) * 0.9);
-const spot = (f) => { const top = floor + 68, y = top + (H - 20 - top) * f.at[1]; return [ship.home + f.at[0] * half(y) * 0.8, y]; };
+const half = (y) => Math.min(halfMax(), 12 + Math.max(0, y - (floor + 46 + pull.y)) * 0.9);
+const spot = (f) => { const top = floor + 68 + chain[0].y, y = top + (H - 20 - top) * f.at[1]; return [ship.home + f.at[0] * half(y) * 0.8, y]; };
 
 function start() {
   ship.x = mid;
@@ -183,10 +206,13 @@ function step(dt, now) {
   act += dt;
   // The saucer hurries in from the side
   const near = Math.max(0, Math.min(1, (act - CRACK - 0.15) / 1.2));
-  ship.home = mid + Math.sin(now * 0.6) * 3;
-  ship.x = ship.home + (1 - near) ** 3 * (mid + 40);
+  swing(dt);
+  const drift = mid + Math.sin(now * 0.6) * 3;
+  ship.home = drift + chain[0].x;
+  ship.x = drift + pull.x + (1 - near) ** 3 * (mid + 40);
   if (before < CRACK && act >= CRACK) for (let i = 0; i < 46; i++) sparks.push({ x: mid + (Math.random() - 0.5) * hole * 2, y: floor + 2, vx: (Math.random() - 0.5) * 60, vy: -Math.random() * 55, life: 0.5 + Math.random() * 0.5, color: ["#f3d0b5", "#cb76a4", "#e8dcd0"][i % 3] });
-  ship.y = floor + 40 + Math.sin(now * 1.7) * 2;
+  ship.y = floor + 40 + pull.y + Math.sin(now * 1.7) * 2;
+  if (near === 1 && !calm) { grab.classList.add("ready"); grab.style.cssText = `width:${66 * PX}px;height:${36 * PX}px;transform:translate(${Math.round(ship.x - 33) * PX}px,${Math.round(ship.y - 26) * PX}px)`; }
   ship.bump = Math.max(0, ship.bump - dt * 4);
   for (const f of crew) {
     if (f.away) continue;
@@ -249,7 +275,7 @@ function paint(now) {
   const top = Math.round(ship.y) + 6;
   for (let y = top; y < H; y++) {
     const f = Math.floor(((y - top) / (H - top)) * 10) / 10, h = Math.round(half(y));
-    R(`rgba(${190 - f * 6},${226 - f * 4},250,${0.62 - f * 0.3})`, ship.x + (mid - ship.x) * ((y - top) / (H - top)) - h, y, h * 2, 1);
+    R(`rgba(${190 - f * 6},${226 - f * 4},250,${0.62 - f * 0.3})`, ship.x + (mid + chain[0].x - ship.x) * ((y - top) / (H - top)) - h, y, h * 2, 1);
   }
   for (let i = 0; i < 18; i++) { const p = (i * 0.37 + (calm ? 0 : now * 0.2)) % 1, y = H - p * (H - top); R(i % 3 ? "#e2f4ff" : "#ffffff", ship.x + Math.sin(i * 7) * half(y) * 0.85, y, 1, i % 4 ? 1 : 2); }
   v.globalAlpha = 1;
@@ -472,22 +498,62 @@ loadArt.then(() => {
     const dt = Math.min(0.05, (ms - last) / 1000);
     last = ms;
     // Opened halfway down the page, the floor still has to break
-    if (seen || act < CRACK + 0.5) { clock += dt; step(dt, clock); paint(clock); }
+    if (seen || act < CRACK + 0.5 || swinging()) { clock += dt; step(dt, clock); paint(clock); }
     requestAnimationFrame(tick);
   });
 });
 
-if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector(".peek video").pause();
+// ---------- Ode to Joy, for two beeps and a buzz ----------
+
+// Beethoven, 1824. Each note is a pitch and a length in beats, 64 beats in all.
+const ODE = (() => {
+  const first = "E4 1 E4 1 F4 1 G4 1 G4 1 F4 1 E4 1 D4 1 C4 1 C4 1 D4 1 E4 1 ", open = first + "E4 1.5 D4 .5 D4 2 ", close = first + "D4 1.5 C4 .5 C4 2 ";
+  const middle = "D4 1 D4 1 E4 1 C4 1 D4 1 E4 .5 F4 .5 E4 1 C4 1 D4 1 E4 .5 F4 .5 E4 1 D4 1 C4 1 D4 1 G3 2 ";
+  const bass = "C3 G3 C3 G3 G2 D3 G2 D3 C3 G3 C3 G3 ", A = bass + "G2 D3 G2 G2 ", B = bass + "G2 G2 C3 C3 ", M = "G2 D3 C3 G3 G2 D3 C3 G3 G2 D3 E3 B2 A2 D3 G2 G2 ";
+  const read = (words) => { const w = words.trim().split(" "), out = []; let at = 0; for (let i = 0; i < w.length; i += 2) { out.push([at, w[i], +w[i + 1]]); at += +w[i + 1]; } return out; };
+  return { lead: read(open + close + middle + close), bass: (A + B + M + B).trim().split(" ").map((n, i) => [i, n, 0.8]) };
+})();
+const BEAT = 60 / 138, LOOP = 64;
+const pitch = (n) => 440 * 2 ** ((({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[n[0]] + (+n[1] - 4) * 12 - 9) / 12);
+function beep(ctx, out, type, freq, at, long, loud) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + 0.006); g.gain.setValueAtTime(loud * 0.7, at + 0.06); g.gain.setValueAtTime(loud * 0.7, at + long - 0.03); g.gain.linearRampToValueAtTime(0, at + long);
+  o.connect(g).connect(out); o.start(at); o.stop(at + long + 0.01);
+}
+// Everything that starts between two beats, counted from the first note ever played
+function playBeats(ctx, out, from, to, zero) {
+  for (let round = Math.floor(from / LOOP); round * LOOP < to; round++) {
+    const each = (notes, fn) => { for (const [b, n, len] of notes) { const at = round * LOOP + b; if (at >= from && at < to) fn(zero + at * BEAT, pitch(n), len * BEAT * 0.92); } };
+    each(ODE.lead, (at, f, long) => { beep(ctx, out, "square", f * 2, at, long, 0.05); beep(ctx, out, "square", f, at, long, 0.022); });
+    each(ODE.bass, (at, f, long) => beep(ctx, out, "triangle", f, at, long, 0.13));
+  }
+}
+const tune = { ctx: null, on: false, asked: false, next: 0, zero: 0, timer: 0 }, radio = $("#radio");
+function pump() {
+  const to = (tune.ctx.currentTime + 0.4 - tune.zero) / BEAT;
+  if (to > tune.next) { playBeats(tune.ctx, tune.ctx.destination, tune.next, to, tune.zero); tune.next = to; }
+}
+// Holding the clock holds the music, so it picks up where it left off
+const hush = () => { if (!tune.ctx) return; const go = tune.on && !document.hidden && !$("#film").open; if (go) tune.ctx.resume(); else tune.ctx.suspend(); };
+function music(on) {
+  tune.on = on; tune.asked = true;
+  radio.setAttribute("aria-pressed", on);
+  if (on && !tune.ctx) { tune.ctx = new AudioContext(); tune.zero = tune.ctx.currentTime + 0.08; tune.timer = setInterval(pump, 120); pump(); }
+  hush();
+}
+radio.addEventListener("click", () => music(!tune.on));
+document.addEventListener("visibilitychange", hush);
 
 // The films open large, with sound, only when asked for
 const film = document.querySelector("#film"), reel = film.querySelector("video");
 document.querySelectorAll("[data-film]").forEach((b) => b.addEventListener("click", () => {
-  document.querySelector("#film-name").textContent = b.dataset.name || b.querySelector(".bar").textContent;
+  document.querySelector("#film-name").textContent = b.dataset.name;
   reel.poster = `video/${b.dataset.film}.jpg?3`;
   reel.src = `video/${b.dataset.film}.mp4?3`;
-  film.showModal();
+  film.showModal(); hush();
   reel.play().catch(() => {});
 }));
 document.querySelector("#film-close").addEventListener("click", () => film.close());
 film.addEventListener("click", (e) => { if (e.target === film) film.close(); });
-film.addEventListener("close", () => { reel.pause(); reel.removeAttribute("src"); reel.load(); });
+film.addEventListener("close", () => { reel.pause(); reel.removeAttribute("src"); reel.load(); hush(); });

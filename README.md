@@ -2,7 +2,9 @@
 
 ![A pixel office with a hole in its floor. The staff fall into a sky full of clouds, where an alien cat catches them](art/poster.png)
 
-Beamnapped is a Chrome extension: a tiny UFO that sucks annoying stuff off web pages. Drag it over messages, pictures and buttons. One click puts everything back. A cat is driving.
+Your boss sent a message. Abduct it.
+
+Beamnapped is a free Chrome extension that puts a tiny UFO on any web page. Drag it over whatever is ruining your day and a cat beams it up. You can have it all back later, if you must.
 
 Alice only wanted to send Bob a message. There was a cat in the middle. Now it is abducting the entire office.
 
@@ -18,7 +20,7 @@ Drag the saucer over messages. Click a coworker to make them huge. Turn a photo 
 
 | | |
 |---|---|
-| <img src="art/portrait-alice.png" width="180" alt="Alice in pixel art"> | **Alice, the poor designer**<br>Every security textbook starts with Alice sending Bob a message. This time there was a cat in the middle. The message was version 47 of a button. Bob liked version 2. Alice has not seen the sun since the rebrand. |
+| <img src="art/portrait-alice.png" width="180" alt="Alice in pixel art"> | **Alice, the poor designer**<br>Every security textbook starts with Alice sending Bob a message. This one is version 47 of a button. Bob liked version 2. Alice has not seen the sun since the rebrand. |
 | <img src="art/portrait-bento.png" width="180" alt="Bento in pixel art"> | **Bento, the engineer**<br>Said "quick fix" in March. The headphones are on, but nothing is playing. It works on Bento's machine, so everyone is moving in to Bento's machine. |
 | <img src="art/portrait-miso.png" width="180" alt="Miso in pixel art, holding a bubble tea"> | **Miso, the PM, plus bubble tea**<br>Nobody has ever seen Miso without a bubble tea. Nobody has seen Miso buy one either. Every deadline moves. Today, so does the tea. |
 | <img src="art/portrait-bob.png" width="180" alt="Bob in pixel art, holding a briefcase"> | **Bob, the boss. Mr. Grubb to you.**<br>Yes, the Bob from the textbooks. Has a public key, a private key, and one password for both. It is bob. The briefcase is encrypted end to end, mostly because nobody can open it. |
