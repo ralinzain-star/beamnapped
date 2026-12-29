@@ -120,8 +120,31 @@ section:nth-of-type(even) .file { grid-area: 1 / 1; }
 @keyframes pet { to { background-position-x: 133.333%; } }
 
 footer { position: relative; padding: calc(var(--u) * 22 + 28px) 24px 40px; text-align: center; background: url(art/meadow.png) center top / calc(var(--u) * 480) calc(var(--u) * 22) repeat-x, linear-gradient(#0000 calc(var(--u) * 16), var(--ink) 0); }
-footer a:not(.cta) { color: var(--sun); display: inline-block; padding: 8px; }
+footer a:not(.cta, .treat) { color: var(--sun); display: inline-block; padding: 8px; }
 footer .cta { margin: 16px 0 20px; }
+.wishing { display: grid; grid-template-columns: 176px 1fr; align-items: end; gap: 40px; max-width: 700px; margin: 0 auto; text-align: left; }
+.well { position: relative; }
+.well img { display: block; }
+/* The wish itself: a folded note that drops past the bucket */
+.note { position: absolute; left: 60px; top: 0; width: 20px; height: 16px; background: linear-gradient(var(--sun) 0 0) 4px 4px / 12px 4px no-repeat #fff; opacity: 0; }
+.tossed .note { animation: toss 1s ease-in; }
+@keyframes toss { 0% { translate: 90px -20px; opacity: 1; } 35% { translate: 30px 10px; } 90% { translate: 0 104px; opacity: 1; } 100% { translate: 0 112px; opacity: 0; } }
+#wish label { display: block; margin-bottom: 8px; }
+#wish textarea { display: block; width: calc(100% - 44px); margin: 0 22px; padding: 10px 12px; border: 3px solid var(--paper); border-radius: 0; background: var(--ink); color: #fff; font: inherit; resize: none; }
+#wish textarea:focus-visible, #wish button:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.toss { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; font-size: 16px; }
+#wish button { padding: 8px 22px 10px; border: 0; border-radius: 0; background: var(--sun); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+#wish button:hover { background: #ffd987; }
+#wish button:active { translate: 0 3px; }
+#wish button:disabled { opacity: .6; cursor: default; }
+#told { min-height: calc(3.2em + 22px); font-size: 16px; }
+.wishlist { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 18px; max-width: 980px; margin: 44px auto 52px; padding: 0; list-style: none; }
+.wishlist li { max-width: 290px; padding: 8px 16px 12px; border: 3px solid var(--paper); border-top-width: 11px; background: var(--glass); text-align: left; line-height: 1.45; overflow-wrap: anywhere; }
+.wishlist b { display: block; margin-top: 4px; color: var(--sun); font-size: 16px; }
+.tip { margin: 8px 0 24px; }
+.treat { display: inline-block; margin-top: 14px; padding: 8px 22px 10px; color: var(--sun); font-weight: 800; text-decoration: none; box-shadow: 0 -3px var(--sun), 0 3px var(--sun), -3px 0 var(--sun), 3px 0 var(--sun); }
+.treat:hover { background: var(--sun); color: var(--ink); }
+.treat:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
 
 @media (max-width: 1080px) {
   :root { --u: 5px; --beam: 400px; }
@@ -137,6 +160,9 @@ footer .cta { margin: 16px 0 20px; }
   .intro { padding-top: 28px; font-size: 18px; }
   .card { font-size: 14px; padding: 2px 9px 3px; border-top-width: 9px; }
   .pets { --u: 3px; }
+  .wishing { grid-template-columns: 1fr; justify-items: center; gap: 20px; }
+  #wish { width: 100%; }
+  .wishlist li { width: 100%; max-width: none; }
   .ground .pets { margin-bottom: -36px; }
 }
 @media (max-width: 370px) {

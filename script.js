@@ -5,6 +5,10 @@ const $ = (q) => document.querySelector(q);
 const STORE = "";
 if (STORE) for (const a of document.querySelectorAll(".cta")) { a.href = STORE; a.textContent = "Add to Chrome"; }
 
+// The support page (Buy Me a Coffee, Ko-fi, ...). Paste its address here and the footer invitation appears.
+const SUPPORT = "";
+if (SUPPORT) { document.querySelector(".tip a").href = SUPPORT; document.querySelector(".tip").hidden = false; }
+
 // ---------- Art ----------
 
 const art = {};
@@ -428,6 +432,36 @@ function buildGlints() {
   [[52, 22, 0], [12, 37, -5], [62, 52, -9], [18, 68, -3]].forEach(([x, y, d]) => add(comet, "comet", 90, x, y, d));
 }
 buildGlints();
+
+// ---------- Wishing well ----------
+
+// This key is meant to be public. The database only lets it add a wish and read the approved ones.
+const WELL = "https://naralqrbcvbaohhodwup.supabase.co/rest/v1/wishes", KEY = "sb_publishable_qQAgAoRaLcT-ZNMqjIRbrQ_5-OPF-bz";
+
+fetch(`${WELL}?select=body&approved=is.true&order=id.desc&limit=24`, { headers: { apikey: KEY } })
+  .then((r) => (r.ok ? r.json() : []))
+  .then((list) => $("#wishlist").prepend(...list.map(({ body }) => { const li = document.createElement("li"); li.textContent = body; return li; })))
+  .catch(() => {});
+
+const wish = $("#wish"), text = $("#body"), told = $("#told");
+const count = () => { $("#left").textContent = `${120 - text.value.length} left`; };
+text.addEventListener("input", count);
+wish.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = text.value.replace(/\s+/g, " ").trim(), button = wish.querySelector("button");
+  if (!body) { told.textContent = "That wish is empty. Write something first."; return text.focus(); }
+  if (/https?:|www\./i.test(body)) { told.textContent = "The well cannot swallow links. Take the link out and toss it again."; return text.focus(); }
+  button.disabled = true;
+  told.textContent = "Falling...";
+  try {
+    const r = await fetch(WELL, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ body }) });
+    if (!r.ok) throw r;
+    text.value = ""; count();
+    const well = $(".well"); well.classList.remove("tossed"); void well.offsetWidth; well.classList.add("tossed");
+    told.textContent = "Plop. Your wish is in. It shows up here once someone has read it.";
+  } catch { told.textContent = "The well is stuck and your wish did not go in. It is still in the box, so try again in a bit."; }
+  button.disabled = false;
+});
 
 // ---------- Go ----------
 
