@@ -20,10 +20,10 @@ Drag the saucer over messages. Click a coworker to make them huge. Turn a photo 
 
 | | |
 |---|---|
-| <img src="art/portrait-alice.png" width="180" alt="Alice in pixel art"> | **Alice, the poor designer**<br>Every security textbook starts with Alice sending Bob a message. This one is version 47 of a button. Bob liked version 2. Alice has not seen the sun since the rebrand. |
-| <img src="art/portrait-bento.png" width="180" alt="Bento in pixel art"> | **Bento, the engineer**<br>Said "quick fix" in March. The headphones are on, but nothing is playing. It works on Bento's machine, so everyone is moving in to Bento's machine. |
-| <img src="art/portrait-miso.png" width="180" alt="Miso in pixel art, holding a bubble tea"> | **Miso, the PM, plus bubble tea**<br>Nobody has ever seen Miso without a bubble tea. Nobody has seen Miso buy one either. Every deadline moves. Today, so does the tea. |
-| <img src="art/portrait-bob.png" width="180" alt="Bob in pixel art, holding a briefcase"> | **Bob, the boss. Mr. Grubb to you.**<br>Yes, the Bob from the textbooks. Has a public key, a private key, and one password for both. It is bob. The briefcase is encrypted end to end, mostly because nobody can open it. |
+| <img src="art/portrait-alice.png" width="180" alt="Alice in pixel art"> | **Alice. Product design, and the rest**<br>Since AI showed up, every job here is her job. Her daily stress comes from two things: talking to Bob, and using up all her tokens. |
+| <img src="art/portrait-bento.png" width="180" alt="Bento in pixel art"> | **Bento. Engineer, probably**<br>He is not sure he can still call himself an engineer. He types please and the machine types the code. Last week he wrote a loop by hand and had to lie down. |
+| <img src="art/portrait-miso.png" width="180" alt="Miso in pixel art, holding a bubble tea"> | **Miso. The PM, plus bubble tea**<br>A PM who cannot survive without bubble tea. Half sugar, less ice, no scope. One cup lasts one sprint. This one just spilled, so everything is due today. |
+| <img src="art/portrait-bob.png" width="180" alt="Bob in pixel art, holding a briefcase"> | **Bob. The boss**<br>Read one post about AI, so now everyone is ten times faster. Asked the chatbot who the best boss is. It said that is a great question. |
 | <img src="art/portrait-cat.png" width="180" alt="A gray cat in pixel art"> | **A cat**<br>Whose cat? Nobody adopted it. |
 | <img src="art/portrait-cow.png" width="180" alt="A cow in pixel art"> | **A cow**<br>Whose cow? HR sent one email about it, and the cow replied all. |
 

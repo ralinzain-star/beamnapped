@@ -142,8 +142,9 @@ function swing(dt) {
 }
 
 // The driver has opinions
+const CALL = "Click anywhere. I have music.", blocked = () => tune.on && !document.hidden && tune.ctx.state !== "running";
 const LINES = ["Drag me!", "No license. Never asked.", "Nyaaargh!", "Bob tastes like email.", "Moo is not a word.", "I live here now."];
-if (!calm) { let line = 0; const bubble = grab.querySelector(".say"); bubble.addEventListener("animationiteration", () => { bubble.textContent = LINES[++line % LINES.length]; }); }
+if (!calm) { let line = 0; const bubble = grab.querySelector(".say"); bubble.addEventListener("animationiteration", () => { bubble.textContent = blocked() ? CALL : LINES[line++ % LINES.length]; }); setTimeout(() => { if (blocked()) bubble.textContent = CALL; else line = 1; }, 600); }
 
 let crew = [], sparks = [];
 // Seconds since the page opened. The floor holds for a moment, then it does not.
@@ -540,9 +541,9 @@ function playBeats(ctx, out, from, to, zero) {
     each(ODE.bass, (at, f, long) => beep(ctx, out, "triangle", f, at, long, 0.13));
   }
 }
-// On unless someone turned it off. Browsers stay silent until the first click, tap or key, so that is when it starts.
-const radio = $("#radio"), kept = { get: () => { try { return localStorage.getItem("music"); } catch { return null; } }, set: (v) => { try { localStorage.setItem("music", v); } catch { /* private window */ } } };
-const tune = { ctx: null, on: kept.get() !== "off", next: 0, zero: 0 };
+// On from the start, every visit. Many browsers block sound until the first click, tap or key, so then it starts on that.
+const radio = $("#radio");
+const tune = { ctx: null, on: true, next: 0, zero: 0 };
 function pump() {
   if (tune.ctx.state !== "running") return;
   const to = (tune.ctx.currentTime + 0.4 - tune.zero) / BEAT;
@@ -554,9 +555,10 @@ function hush() {
   if (tune.on && !document.hidden && !$("#film").open) tune.ctx.resume().catch(() => {}); else tune.ctx?.suspend();
 }
 radio.setAttribute("aria-pressed", tune.on);
-radio.addEventListener("click", () => { tune.on = !tune.on; kept.set(tune.on ? "on" : "off"); radio.setAttribute("aria-pressed", tune.on); hush(); });
+radio.addEventListener("click", () => { tune.on = !tune.on; radio.setAttribute("aria-pressed", tune.on); hush(); });
 for (const first of ["pointerdown", "pointerup", "keydown"]) document.addEventListener(first, (e) => { if (tune.on && tune.ctx?.state !== "running" && !radio.contains(e.target)) hush(); });
 document.addEventListener("visibilitychange", hush);
+hush();
 
 // The films open large, with sound, only when asked for
 const film = document.querySelector("#film"), reel = film.querySelector("video");
@@ -567,6 +569,18 @@ document.querySelectorAll("[data-film]").forEach((b) => b.addEventListener("clic
   film.showModal(); hush();
   reel.play().catch(() => {});
 }));
+// Pointing at one plays it in place without sound. Phones have nothing to point with, so there it plays while it is on screen.
+document.querySelectorAll(".demos [data-film]").forEach((b) => {
+  const quiet = b.querySelector("video");
+  let want = false;
+  const run = () => { want = true; quiet.play().then(() => { if (want) b.classList.add("playing"); else quiet.pause(); }).catch(() => {}); };
+  const rest = () => { want = false; quiet.pause(); b.classList.remove("playing"); };
+  if (matchMedia("(hover: hover)").matches) {
+    b.addEventListener("mouseenter", () => { quiet.currentTime = 0; run(); });
+    b.addEventListener("mouseleave", rest);
+  } else if (!calm) new IntersectionObserver(([e]) => (e.isIntersecting ? run() : rest()), { threshold: 0.7 }).observe(b);
+  b.addEventListener("click", rest);
+});
 document.querySelector("#film-close").addEventListener("click", () => film.close());
 film.addEventListener("click", (e) => { if (e.target === film) film.close(); });
 film.addEventListener("close", () => { reel.pause(); reel.removeAttribute("src"); reel.load(); hush(); });
