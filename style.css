@@ -111,6 +111,13 @@ section:nth-of-type(even) .file { grid-area: 1 / 1; }
   100% { transform: translate(calc(var(--u) * (var(--dx) + 2)), calc(var(--u) * var(--dy))); opacity: 0; }
 }
 
+/* Two short films. They sit in front of the beam. */
+.jump { padding: 8px; color: var(--sun); font-weight: 700; }
+.jump:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.demos { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 1300px; margin: 0 auto; padding: 88px 32px 40px; }
+.demos > h2, .demos > p { grid-column: 1 / -1; text-align: center; }
+.demos .window > video { display: block; width: 100%; height: auto; margin-bottom: 14px; padding: 0; background: var(--ink); }
+
 .ground { position: relative; z-index: 3; display: block; padding-top: 88px; }
 .ground .file { max-width: 560px; margin: 0 auto; text-align: center; }
 .pets { display: flex; justify-content: center; margin-top: 64px; margin-bottom: calc(var(--u) * -9); position: relative; z-index: 1; }
@@ -150,6 +157,7 @@ footer .cta { margin: 16px 0 20px; }
   .lifted { width: 100%; }
   .file { width: 100%; max-width: 480px; }
   .warning { display: none; }
+  .demos { grid-template-columns: minmax(0, 720px); justify-content: center; padding: 56px 24px 24px; }
 }
 @media (max-width: 520px) {
   :root { --u: 4px; --beam: 300px; }

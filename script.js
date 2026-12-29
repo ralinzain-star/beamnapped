@@ -476,3 +476,11 @@ loadArt.then(() => {
     requestAnimationFrame(tick);
   });
 });
+
+// The films play while they are on screen, unless motion is unwelcome
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const seen = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting) target.play().catch(() => {}); else target.pause();
+  }), { threshold: 0.4 });
+  document.querySelectorAll(".demos video").forEach((v) => seen.observe(v));
+}

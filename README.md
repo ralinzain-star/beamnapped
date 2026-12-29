@@ -8,6 +8,12 @@ Beamnapped is a Chrome extension. Drag the saucer over any web page and it slurp
 
 **[Add to Chrome](https://chromewebstore.google.com/detail/beamnapped/gkmlpahbloiljjbjijkknjdodjjomhlh)** · [Meet everyone](https://ralinzain-star.github.io/beamnapped/) · [Buy the cat a bubble tea](https://ko-fi.com/minghsih)
 
+## How it works
+
+[![A saucer lifting messages out of a made-up office chat](video/chat.jpg)](https://ralinzain-star.github.io/beamnapped/#how)
+
+Drag the saucer over messages. Click a coworker to make them huge. Turn a photo into a pixel person and beam them up too. The photo stays on your computer. [Watch both demos](https://ralinzain-star.github.io/beamnapped/#how).
+
 ## The office
 
 | | |
