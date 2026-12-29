@@ -5,7 +5,7 @@ const $ = (q) => document.querySelector(q);
 
 const art = {};
 const names = ["ufo", "founder", "mug", "laptop",
-  "alice", "bento", "miso", "bob", "cat-lift", "cow-lift"];
+  "alice", "bento", "miso", "bob", "pip", "cat-lift", "cow-lift"];
 const loadArt = Promise.all(names.map((n) => new Promise((done) => { const img = new Image(); img.onload = img.onerror = done; img.src = `art/${n}.png`; art[n] = img; })));
 
 const dice = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -108,7 +108,7 @@ function buildOffice() {
 // There is one of everybody. They stand in the office, then fall straight down to their own file.
 const CAST = [
   { name: "bob", sheet: "bob", pace: 6 }, { name: "alice", sheet: "alice", pace: 11 }, { name: "bento", sheet: "bento", pace: 10 },
-  { name: "miso", sheet: "miso", pace: 7 }, { name: "cow", sheet: "cow-lift", pace: 5 }, { name: "cat", sheet: "cat-lift", pace: 18 },
+  { name: "miso", sheet: "miso", pace: 7 }, { name: "pip", sheet: "pip", pace: 14 }, { name: "cow", sheet: "cow-lift", pace: 5 }, { name: "cat", sheet: "cat-lift", pace: 18 },
 ];
 // Loose things the saucer picks up. A spot in the beam: across (-1 to 1) and down (0 to 1).
 const THINGS = [{ sheet: "mug", at: [0.62, 0.1] }, { sheet: "laptop", at: [-0.6, 0.55] }];
@@ -435,13 +435,13 @@ function buildClouds(w, h, to, y) {
   // Office furniture that found something soft, one lot across from each window
   if (!narrow) {
     const c = clouds.getContext("2d"), k = kit(c), r = dice(77), wide = { desk: 32, chair: 13, cabinet: 18, rack: 18, cooler: 14, plant: 14 };
-    const lots = [["desk", "chair"], ["rack", "rack"], ["cooler", "plant"], ["cabinet", "desk"]];
+    const lots = [["desk", "chair"], ["rack", "rack"], ["cooler", "plant"], ["cabinet", "desk"], ["plant", "cooler"]];
     rows.forEach((row, i) => {
       const side = 1 - row.words, base = Math.round(row.top + (row.end - row.top) * 0.66), tip = Math.round(col * 0.84);
       // Pick spots first, then let the cloud close over their feet
       const seed = 300 + i * 7, dry = shelf(() => {}, side, w, tip, base, 17, NEAR, dice(seed));
       let x = Math.round(col * 0.3);
-      for (const item of lots[i]) { const at = OVER + (side ? w - x - wide[item] : x), up = Math.max(...[...Array(wide[item] - 4)].map((_, n) => dry(x + n))); k[item](at, base - up + 3); x += wide[item] + 2; }
+      for (const item of lots[i % lots.length]) { const at = OVER + (side ? w - x - wide[item] : x), up = Math.max(...[...Array(wide[item] - 4)].map((_, n) => dry(x + n))); k[item](at, base - up + 3); x += wide[item] + 2; }
       shelf(k.R, side, w, tip, base, 17, NEAR, dice(seed));
     });
   }

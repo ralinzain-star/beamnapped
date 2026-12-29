@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://ralinzain-star.github.io/beamnapped/art/poster.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?20">
+<link rel="stylesheet" href="style.css?21">
 </head>
 <body>
 <div class="backdrop" aria-hidden="true">
@@ -99,6 +99,20 @@
     </div>
   </section>
 
+  <section>
+    <div class="lifted">
+      <span class="prop card" style="--x:-23;--y:-24;--d:-1.4s">Two-pizza team?</span>
+      <span class="prop card" style="--x:20;--y:25;--d:-2.6s">14 pizzas for Bob</span>
+      <img class="prop" src="art/pizza.png" alt="" style="--x:-24;--y:12;--d:-.8s">
+      <div class="who pedals" style="--art:url(art/pip.png);--kick:.9s;--wait:-4.3s" role="img" aria-label="Pip"><span class="say" aria-hidden="true">Still hotttt!</span></div>
+    </div>
+    <div class="file window">
+      <p class="bar">Does not work here</p>
+      <h2>Pip</h2>
+      <p>The delivery guy. Jeff Bezos says a team should be small enough to feed with two pizzas. Bob ordered fourteen and called it a small team. Pip doesn’t even work here, and he’s still the only one who ships.</p>
+    </div>
+  </section>
+
   <div class="demos" id="how">
     <h2>How it works</h2>
     <div class="window step">
@@ -119,32 +133,34 @@
   </dialog>
 
   <section class="ground">
-    <form class="file window" id="wish">
-      <p class="bar">Suggestion box, but deep</p>
-      <h2>Wishing well</h2>
-      <label for="body">What should Beamnapped do next?</label>
-      <div class="box"><textarea id="body" name="body" rows="3" maxlength="120" required></textarea><span id="left">120 left</span></div>
-      <div class="toss"><p id="told" role="status">No links, no secrets. The cat reads these out loud.</p><button>Toss it in</button></div>
-    </form>
+    <div class="wishing">
+      <div class="well" aria-hidden="true"><img src="art/well.png" alt="" width="44" height="46"><i class="note"></i></div>
+      <form class="file window" id="wish">
+        <p class="bar">Suggestion box, but deep</p>
+        <h2>Wishing well</h2>
+        <label for="body">What should Beamnapped do next?</label>
+        <div class="box"><textarea id="body" name="body" rows="3" maxlength="120" required></textarea><span id="left">120 left</span></div>
+        <div class="toss"><p id="told" role="status">No links, no secrets. The cat reads these out loud.</p><button>Toss it in</button></div>
+      </form>
+    </div>
+    <div class="window lost">
+      <p class="bar">Lost and found</p>
+      <h2>Whose pets?</h2>
+      <p>A cat and a cow live in this office. Nobody adopted them. HR sent one email about it, and the cow replied all.</p>
+    </div>
     <div class="pets" id="pets">
       <div class="who pet" style="--art:url(art/cow.png)" role="img" aria-label="the cow"><span class="say" aria-hidden="true">Moo. Moo.</span></div>
-      <div class="well" aria-hidden="true"><img src="art/well.png" alt="" width="44" height="46"><i class="note"></i></div>
       <div class="who pet" style="--art:url(art/cat.png)" role="img" aria-label="the cat"><span class="say" aria-hidden="true">Nyaaargh!</span></div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="window lost">
-    <p class="bar">Lost and found</p>
-    <h2>Whose pets?</h2>
-    <p>A cat and a cow live in this office. Nobody adopted them. HR sent one email about it, and the cow replied all.</p>
-  </div>
   <p>Free for Chrome. No account. Cat included.</p>
   <a class="cta" href="https://chromewebstore.google.com/detail/beamnapped/gkmlpahbloiljjbjijkknjdodjjomhlh">Add to Chrome</a>
   <p><a href="privacy/">Privacy policy</a></p>
 </footer>
 <a class="coffee" href="https://ko-fi.com/minghsih" target="_blank" rel="noopener"><i></i><span>Buy me a coffee</span></a>
-<script src="script.js?19"></script>
+<script src="script.js?20"></script>
 </body>
 </html>
