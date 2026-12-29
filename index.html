@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beamnapped</title>
-<meta name="description" content="An alien cat is abducting this entire office. Meet the poor designer, the engineer, the bubble tea PM, Bob, and two pets nobody owns.">
+<title>Beamnapped: a tiny UFO for your browser</title>
+<meta name="description" content="A tiny UFO for Chrome that sucks annoying stuff off web pages. Drag it over messages, pictures and buttons. One click puts everything back.">
 <meta property="og:title" content="Beamnapped">
-<meta property="og:description" content="An alien cat is abducting this entire office.">
+<meta property="og:description" content="A tiny UFO that sucks annoying stuff off web pages. One click puts everything back.">
 <meta property="og:image" content="https://ralinzain-star.github.io/beamnapped/art/poster.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?10">
+<link rel="stylesheet" href="style.css?12">
 </head>
 <body>
 <div class="backdrop" aria-hidden="true">
@@ -25,11 +25,15 @@
   <div id="labels" aria-hidden="true"></div>
   <div class="intro">
     <h1>Beamnapped</h1>
-    <p>Alice only wanted to send Bob a message. There was a cat in the middle.</p>
-    <p>Now there is a hole in the floor. Even Bob fell in.</p>
+    <p class="what">A tiny UFO that sucks annoying stuff off web pages</p>
+    <p>Drag it over messages, pictures and buttons. One click puts everything back. A cat is driving.</p>
     <a class="cta" href="https://chromewebstore.google.com/detail/beamnapped/gkmlpahbloiljjbjijkknjdodjjomhlh">Add to Chrome</a>
-    <a class="jump" href="#how">Watch how it works</a>
+    <button class="jump" data-film="chat" data-name="1. Slurp">Watch it work</button>
   </div>
+  <button class="window peek" data-film="chat" data-name="1. Slurp" aria-label="Watch it work: the saucer lifts messages out of a work chat">
+    <span class="bar">Your work chat</span>
+    <video src="video/peek.mp4" poster="video/peek.jpg" width="640" height="336" muted loop playsinline autoplay></video>
+  </button>
   <div class="window warning">
     <p class="bar">Facilities</p>
     <p class="alert"><svg viewBox="0 0 11 10" width="33" height="30" aria-hidden="true" shape-rendering="crispEdges"><path d="M5 0h1v1h1v2h1v2h1v2h1v2h1v1H0V9h1V7h1V5h1V3h1V1h1zM5 3v4h1V3zM5 8v1h1V8z" fill="currentColor" fill-rule="evenodd"/></svg>Warning</p>
@@ -49,7 +53,7 @@
     <div class="file window">
       <p class="bar">The poor designer</p>
       <h2>Alice</h2>
-      <p>Every security textbook starts with Alice sending Bob a message. This one is version 47 of a button. Bob liked version 2. Alice has not seen the sun since the rebrand.</p>
+      <p>Every security textbook starts with Alice sending Bob a message. This time there was a cat in the middle. The message was version 47 of a button. Bob liked version 2. Alice has not seen the sun since the rebrand.</p>
     </div>
   </section>
 
@@ -94,16 +98,20 @@
 
   <div class="demos" id="how">
     <h2>How to abduct people</h2>
-    <div class="window">
-      <p class="bar">1. Slurp</p>
-      <video src="video/chat.mp4?2" poster="video/chat.jpg?2" width="1280" height="720" muted loop playsinline controls preload="none" aria-label="On a made-up office chat, the saucer lifts messages, channels and coworkers. A click makes Bob huge. The arrow puts everything back."></video>
-    </div>
-    <div class="window">
-      <p class="bar">2. Make a Kevin</p>
-      <video src="video/meet.mp4?2" poster="video/meet.jpg?2" width="1280" height="720" muted loop playsinline controls preload="none" aria-label="On a made-up work messenger, a picture of Kevin from Finance becomes a pixel person, gets a name and a scream, and is abducted along with the messages."></video>
-    </div>
-    <p>Works on regular web pages. Photos stay on your computer. Kevin is made up.</p>
+    <button class="window" data-film="chat" aria-label="Watch: 1. Slurp. The saucer lifts messages and coworkers out of a made-up office chat, then puts them back">
+      <span class="bar">1. Slurp</span>
+      <img src="video/chat.jpg?3" alt="" width="1280" height="720" loading="lazy">
+    </button>
+    <button class="window" data-film="meet" aria-label="Watch: 2. Make a Kevin. A picture becomes a pixel person, gets a scream, and is abducted">
+      <span class="bar">2. Make a Kevin</span>
+      <img src="video/meet.jpg?3" alt="" width="1280" height="720" loading="lazy">
+    </button>
   </div>
+  <dialog class="window" id="film" aria-labelledby="film-name">
+    <p class="bar" id="film-name"></p>
+    <button id="film-close" aria-label="Close"></button>
+    <video width="1280" height="720" playsinline controls></video>
+  </dialog>
 
   <section class="ground">
     <div class="file window">
@@ -134,7 +142,7 @@
   <a class="cta" href="https://chromewebstore.google.com/detail/beamnapped/gkmlpahbloiljjbjijkknjdodjjomhlh">Add to Chrome</a>
   <p><a href="privacy/">Privacy policy</a></p>
 </footer>
-<a class="coffee" href="https://ko-fi.com/minghsih" target="_blank" rel="noopener" aria-label="Buy the cat a coffee" title="Buy the cat a coffee"><i></i></a>
-<script src="script.js?10"></script>
+<a class="coffee" href="https://ko-fi.com/minghsih" target="_blank" rel="noopener"><i></i><span>Buy me a coffee</span></a>
+<script src="script.js?12"></script>
 </body>
 </html>

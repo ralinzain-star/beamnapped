@@ -477,10 +477,17 @@ loadArt.then(() => {
   });
 });
 
-// The films play while they are on screen, unless motion is unwelcome
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const seen = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
-    if (isIntersecting) target.play().catch(() => {}); else target.pause();
-  }), { threshold: 0.4 });
-  document.querySelectorAll(".demos video").forEach((v) => seen.observe(v));
-}
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector(".peek video").pause();
+
+// The films open large, with sound, only when asked for
+const film = document.querySelector("#film"), reel = film.querySelector("video");
+document.querySelectorAll("[data-film]").forEach((b) => b.addEventListener("click", () => {
+  document.querySelector("#film-name").textContent = b.dataset.name || b.querySelector(".bar").textContent;
+  reel.poster = `video/${b.dataset.film}.jpg?3`;
+  reel.src = `video/${b.dataset.film}.mp4?3`;
+  film.showModal();
+  reel.play().catch(() => {});
+}));
+document.querySelector("#film-close").addEventListener("click", () => film.close());
+film.addEventListener("click", (e) => { if (e.target === film) film.close(); });
+film.addEventListener("close", () => { reel.pause(); reel.removeAttribute("src"); reel.load(); });
