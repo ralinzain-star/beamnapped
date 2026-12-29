@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beamnapped practice field</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="practice.css">
+</head>
+<body>
+<div class="top"><span class="search">Search Northfield &amp; Co.</span><span class="me" id="me"></span></div>
+<aside class="side">
+  <div class="team"><span class="badge">N</span><div><strong>Northfield &amp; Co.</strong><small>214 people</small></div></div>
+  <ul>
+    <li><span class="hash">@</span>Mentions <b>3</b></li>
+    <li><span class="hash">&hellip;</span>Threads</li>
+    <li><span class="hash">&#9998;</span>Drafts</li>
+  </ul>
+  <h2>Channels</h2>
+  <ul>
+    <li class="new"><span class="hash">#</span>announcements</li>
+    <li class="on"><span class="hash">#</span>q4-planning</li>
+    <li><span class="hash">#</span>sales-pipeline</li>
+    <li class="new"><span class="hash">#</span>design-review <b>5</b></li>
+    <li><span class="hash">#</span>it-help</li>
+    <li><span class="hash">#</span>office-taipei</li>
+    <li><span class="hash">#</span>random</li>
+  </ul>
+  <h2>Direct messages</h2>
+  <ul id="dms"></ul>
+</aside>
+<main>
+  <header class="bar">
+    <div class="name"><strong># q4-planning</strong><span class="topic">Fake company. Real saucer. Go nuts.</span></div>
+    <div class="members" id="members"></div>
+    <nav><span class="on">Messages</span><span>Files</span><span>Pinned (2)</span></nav>
+  </header>
+  <div class="feed" id="feed"></div>
+  <div class="composer">
+    <div class="tools-row"><b>B</b><i>I</i><s>S</s><span>Link</span><span>List</span></div>
+    <div class="write"><span>Message #q4-planning</span><button type="button" tabindex="-1">Send</button></div>
+  </div>
+</main>
+<section class="pane" data-beam-keep>
+  <h1>Your boss sent a message. Abduct it.</h1>
+  <p>Drag the UFO over anything that ruins your day. Return it later, if you must.</p>
+  <ol id="tasks" aria-label="Practice list">
+    <li data-task="beam">Drag the saucer. Slurp a message.</li>
+    <li data-task="pilot">Click it. New driver, no license.</li>
+    <li data-task="grow">Click a coworker. Oh no, big.</li>
+    <li data-task="back">Hit the arrow. Un-abduct all.</li>
+    <li data-task="photo">Turn a photo into a coworker.</li>
+  </ol>
+  <p id="done" role="status"></p>
+  <div class="booth" id="booth">
+    <img id="kevin" src="img/kevin.png" alt="Kevin from Finance: messy hair, glasses, crooked tie" width="84" height="84">
+    <div>
+      <h2>Photo booth</h2>
+      <p>This is Kevin. He volunteered.</p>
+    </div>
+    <div class="shoot">
+      <button type="button" id="use-kevin">Turn Kevin into pixels</button>
+      <button type="button" id="use-mine">Use my own photo</button>
+      <input type="file" id="mine" accept="image/*" hidden aria-label="Your own photo">
+    </div>
+    <p class="how" id="booth-note" role="status">Pick a scream, press Save, then go abduct them. Photos never leave your computer.</p>
+  </div>
+  <div class="acts">
+    <a class="cta" id="get" href="beamnapped.zip" download hidden>Get the saucer for Chrome</a>
+    <button type="button" id="again" hidden>Call the cat back</button>
+  </div>
+  <p class="how" id="how" hidden>Unzip it, then in chrome://extensions turn on Developer mode and Load unpacked.</p>
+</section>
+<script src="art.js"></script>
+<script src="practice.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

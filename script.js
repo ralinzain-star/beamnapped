@@ -141,6 +141,31 @@ function swing(dt) {
   for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) grab.addEventListener(end, () => { hand.held = false; grab.classList.remove("held"); });
 }
 
+// Everyone can be tugged a little too, and springs back when let go
+for (const el of document.querySelectorAll(".who")) {
+  const at = { x: 0, y: 0, vx: 0, vy: 0 }, to = { x: 0, y: 0 };
+  let from = null, last = 0, moving = false;
+  const reach = (d, max) => max * Math.tanh(d / max);
+  const step = (ms) => {
+    let left = Math.min(0.05, (ms - last) / 1000);
+    last = ms;
+    for (; left > 0; left -= 1 / 120) { const dt = Math.min(left, 1 / 120); if (from) spring(at, to.x, to.y, 420, 34, dt); else spring(at, 0, 0, 110, 9, dt); }
+    moving = Boolean(from) || Math.hypot(at.x, at.y) > 0.3 || Math.hypot(at.vx, at.vy) > 4;
+    if (!moving) at.x = at.y = at.vx = at.vy = 0;
+    el.style.transform = moving ? `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)` : "";
+    if (moving) requestAnimationFrame(step);
+  };
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button || el.matches(".gone, .falling")) return;
+    from = [e.clientX, e.clientY]; to.x = at.x; to.y = at.y;
+    el.setPointerCapture(e.pointerId);
+    el.classList.add("held");
+    if (!moving) { moving = true; last = performance.now(); requestAnimationFrame(step); }
+  });
+  el.addEventListener("pointermove", (e) => { if (from) { const max = Math.min(70, innerWidth * 0.13); to.x = reach(e.clientX - from[0], max); to.y = reach(e.clientY - from[1], max * 0.8); } });
+  for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(end, () => { from = null; el.classList.remove("held"); });
+}
+
 // The driver has opinions
 const CALL = "Click anywhere. I have music.", blocked = () => tune.on && !document.hidden && tune.ctx.state !== "running";
 const LINES = ["Drag me!", "No license. Never asked.", "Nyaaargh!", "Bob tastes like email.", "Moo is not a word.", "I live here now."];

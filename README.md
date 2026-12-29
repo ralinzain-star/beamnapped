@@ -30,10 +30,18 @@ Drag the saucer over messages. Click a coworker to make them huge. Turn a photo 
 | <img src="art/portrait-cat.png" width="180" alt="A gray cat in pixel art"> | **A cat**<br>Whose cat? Nobody adopted it. |
 | <img src="art/portrait-cow.png" width="180" alt="A cow in pixel art"> | **A cow**<br>Whose cow? HR sent one email about it, and the cow replied all. |
 
+## Run it from the source
+
+The whole extension is in [`extension/`](extension/). Plain JavaScript, no build step, and no sound.
+
+1. Download [`beamnapped.zip`](https://github.com/ralinzain-star/beamnapped/releases/latest/download/beamnapped.zip) and unzip it.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Press Load unpacked and choose the unzipped folder.
+
 ## Privacy
 
 It collects nothing. [Read the privacy policy](https://ralinzain-star.github.io/beamnapped/privacy/).
 
 ## Adding pages to this website
 
-Each folder is one page. Make a folder with an `index.html` inside. Keep `privacy/` where it is, because the Chrome Web Store listing links to it.
+Each folder is one page, except `art/`, `video/` and `extension/`. Make a folder with an `index.html` inside. Keep `privacy/` where it is, because the Chrome Web Store listing links to it.

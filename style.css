@@ -75,6 +75,12 @@ section { display: grid; grid-template-columns: 1fr var(--beam) 1fr; align-items
 section:nth-of-type(even) .file { grid-area: 1 / 1; }
 
 .who { position: relative; z-index: 1; width: calc(var(--u) * 60); height: calc(var(--u) * 44); background: var(--art) 0 0 / 800% 100%; animation: kick var(--kick, .85s) steps(8) infinite, var(--way, bob) 7s var(--wait, 0s) ease-in-out infinite; }
+/* Only the body can be grabbed, not the empty air around it. On a phone, up and down still scrolls the page. */
+.who { pointer-events: none; user-select: none; -webkit-user-select: none; }
+.who::before { content: ""; position: absolute; inset: 0 calc(var(--u) * 14); pointer-events: auto; cursor: grab; touch-action: pan-y; }
+.who.held { z-index: 4; }
+.who.held::before { cursor: grabbing; }
+.prop { pointer-events: none; }
 /* Still up in the office, then on the way down */
 .who.gone { opacity: 0; }
 .falling { z-index: 5; will-change: transform; }
@@ -110,6 +116,7 @@ section:nth-of-type(even) .file { grid-area: 1 / 1; }
 
 .say { position: absolute; z-index: 3; left: 50%; bottom: calc(100% - var(--u) * 4); transform: translateX(-50%); padding: 4px 14px; background: #fff; color: var(--ink); font-size: 18px; line-height: 1.4; font-weight: 800; white-space: nowrap; box-shadow: 0 -4px var(--ink), 0 4px var(--ink), -4px 0 var(--ink), 4px 0 var(--ink); }
 .who .say { animation: shout 7s var(--wait, 0s) infinite; }
+.who.held .say { animation: none; }
 @keyframes shout { 0%, 8% { opacity: 0; } 9%, 42% { opacity: 1; } 43%, 100% { opacity: 0; } }
 
 /* The tea falls. The pearls are the beam's now: they leave the cup and wander up. */
