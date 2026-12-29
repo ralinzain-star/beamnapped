@@ -435,33 +435,9 @@ buildGlints();
 
 // ---------- Wishing well ----------
 
-// This key is meant to be public. The database only lets it add a wish, back a wish and read the approved ones.
+// This key is meant to be public. The database only lets it add a wish. Wishes are read in the Supabase dashboard.
 const WELL = "https://naralqrbcvbaohhodwup.supabase.co/rest/v1/", KEY = "sb_publishable_qQAgAoRaLcT-ZNMqjIRbrQ_5-OPF-bz";
 const toss = (table, row) => fetch(WELL + table, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) }).then((r) => { if (!r.ok) throw r; });
-
-// Which wishes this browser has already backed
-const backed = (() => { try { return new Set(JSON.parse(localStorage.getItem("backed")) || []); } catch { return new Set(); } })();
-const remember = () => { try { localStorage.setItem("backed", JSON.stringify([...backed])); } catch {} };
-
-function wishCard({ id, body, author, votes }) {
-  const make = (tag, words) => { const el = document.createElement(tag); el.textContent = words; return el; };
-  const li = document.createElement("li"), want = make("div", ""), total = make("span", ""), button = make("button", "Me too");
-  const show = () => { total.textContent = votes === 1 ? "1 wants this" : `${votes} want this`; if (backed.has(id)) { button.textContent = "You too"; button.disabled = true; } };
-  want.className = "want"; button.type = "button"; button.setAttribute("aria-label", `Me too: ${body}`);
-  button.onclick = async () => {
-    button.disabled = true;
-    try { await toss("me_too", { wish_id: id }); votes++; backed.add(id); remember(); button.removeAttribute("aria-label"); show(); }
-    catch { button.disabled = false; button.textContent = "Stuck. Try again"; }
-  };
-  show(); want.append(total, button); li.append(make("p", body), ...(author ? [make("b", author)] : []), want);
-  return li;
-}
-
-// The three on the page stand in until the real ones arrive, or if they never do
-fetch(`${WELL}wishes?select=id,body,author,votes&approved=is.true&order=votes.desc,id&limit=3`, { headers: { apikey: KEY } })
-  .then((r) => (r.ok ? r.json() : []))
-  .then((list) => { if (list.length) $("#wishlist").replaceChildren(...list.map(wishCard)); })
-  .catch(() => {});
 
 const wish = $("#wish"), text = $("#body"), told = $("#told");
 const count = () => { $("#left").textContent = `${120 - text.value.length} left`; };
@@ -477,7 +453,7 @@ wish.addEventListener("submit", async (e) => {
     await toss("wishes", { body });
     text.value = ""; count();
     const well = $(".well"); well.classList.remove("tossed"); void well.offsetWidth; well.classList.add("tossed");
-    told.textContent = "Plop. Your wish is in. Once someone has read it, it can climb into the top three.";
+    told.textContent = "Plop. Your wish is in. The cat is fishing it out.";
   } catch { told.textContent = "The well is stuck and your wish did not go in. It is still in the box, so try again in a bit."; }
   button.disabled = false;
 });

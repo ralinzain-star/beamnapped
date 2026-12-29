@@ -119,10 +119,10 @@ section:nth-of-type(even) .file { grid-area: 1 / 1; }
 .pet .say { bottom: calc(100% - var(--u) * 12); }
 @keyframes pet { to { background-position-x: 133.333%; } }
 
-footer { position: relative; padding: calc(var(--u) * 22 + 28px) 24px 40px; text-align: center; background: url(art/meadow.png) center top / calc(var(--u) * 480) calc(var(--u) * 22) repeat-x, linear-gradient(#0000 calc(var(--u) * 16), var(--ink) 0); }
+footer { position: relative; padding: calc(var(--u) * 22 + 28px) 24px 40px; text-align: center; background: url(art/meadow.png) center top / calc(var(--u) * 480) calc(var(--u) * 22) repeat-x, url(art/field.png) center calc(var(--u) * 22) / calc(var(--u) * 480) calc(var(--u) * 150) repeat-x, linear-gradient(#0000 calc(var(--u) * 16), var(--ink) 0); }
 footer a:not(.cta, .treat) { color: var(--sun); display: inline-block; padding: 8px; }
 footer .cta { margin: 16px 0 20px; }
-.wishing { display: grid; grid-template-columns: 176px 1fr; align-items: end; gap: 40px; max-width: 700px; margin: 0 auto; text-align: left; }
+.wishing { display: grid; grid-template-columns: 176px 1fr; align-items: end; gap: 40px; max-width: 700px; margin: 0 auto 72px; text-align: left; }
 .well { position: relative; }
 .well img { display: block; }
 /* The wish itself: a folded note that drops past the bucket */
@@ -138,17 +138,6 @@ footer .cta { margin: 16px 0 20px; }
 #wish button:active { translate: 0 3px; }
 #wish button:disabled { opacity: .6; cursor: default; }
 #told { min-height: calc(3.2em + 22px); font-size: 16px; }
-.top { max-width: 980px; margin: 56px auto 52px; }
-.top h2 { margin: 0 0 4px; }
-.wishlist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 24px 0 0; padding: 0; list-style: none; counter-reset: rank; }
-.wishlist li { position: relative; display: flex; flex-direction: column; padding: 14px 18px 16px 62px; border: 3px solid var(--paper); border-top-width: 11px; background: var(--glass); text-align: left; line-height: 1.45; overflow-wrap: anywhere; counter-increment: rank; }
-.wishlist li::before { content: counter(rank); position: absolute; left: 18px; top: 8px; color: var(--sun); font-size: 40px; line-height: 1; font-weight: 900; }
-.wishlist b { margin-top: 4px; color: var(--peach); font-size: 16px; }
-.want { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding-top: 14px; font-size: 16px; font-weight: 700; }
-.want button { min-height: 44px; padding: 4px 16px 6px; border: 3px solid var(--sun); border-radius: 0; background: none; color: var(--sun); font: inherit; font-weight: 800; cursor: pointer; }
-.want button:hover:enabled { background: var(--sun); color: var(--ink); }
-.want button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.want button:disabled { border-color: #0000; padding: 4px 0 6px; cursor: default; }
 .tip { margin: 8px 0 24px; }
 .treat { display: inline-block; margin-top: 14px; padding: 8px 22px 10px; color: var(--sun); font-weight: 800; text-decoration: none; box-shadow: 0 -3px var(--sun), 0 3px var(--sun), -3px 0 var(--sun), 3px 0 var(--sun); }
 .treat:hover { background: var(--sun); color: var(--ink); }
@@ -161,7 +150,6 @@ footer .cta { margin: 16px 0 20px; }
   .lifted { width: 100%; }
   .file { width: 100%; max-width: 480px; }
   .warning { display: none; }
-  .wishlist { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
 }
 @media (max-width: 520px) {
   :root { --u: 4px; --beam: 300px; }
