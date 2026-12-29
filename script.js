@@ -475,7 +475,7 @@ wish.addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = text.value.replace(/\s+/g, " ").trim(), button = wish.querySelector("button");
   if (!body) { told.textContent = "That wish is empty. Write something first."; return text.focus(); }
-  if (/https?:|www\./i.test(body)) { told.textContent = "The well cannot swallow links. Take the link out and toss it again."; return text.focus(); }
+  if (/https?:|www\./i.test(body)) { told.textContent = "The well cannot swallow links. Take it out and try again."; return text.focus(); }
   button.disabled = true;
   told.textContent = "Falling...";
   try {
@@ -483,7 +483,7 @@ wish.addEventListener("submit", async (e) => {
     text.value = ""; count();
     const well = $(".well"); well.classList.remove("tossed"); void well.offsetWidth; well.classList.add("tossed");
     told.textContent = "Plop. Your wish is in. The cat is fishing it out.";
-  } catch { told.textContent = "The well is stuck and your wish did not go in. It is still in the box, so try again in a bit."; }
+  } catch { told.textContent = "The well is stuck. Your wish is still in the box, so try again in a bit."; }
   button.disabled = false;
 });
 
