@@ -33,7 +33,7 @@ canvas, img, .who, footer { image-rendering: pixelated; }
 .name { font-size: 22px; line-height: 1.2; font-weight: 800; color: var(--sun); }
 h1 { max-width: 11em; font-size: clamp(38px, 4.4vw, 62px); line-height: 1.06; font-weight: 900; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
 h1 + p { max-width: 28em; text-wrap: balance; }
-.go { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 18px; }
+.go { display: grid; justify-items: center; gap: 2px; }
 .go .cta { margin: 8px 0 6px; }
 h2 { font-size: 40px; line-height: 1.1; font-weight: 800; color: var(--sun); }
 
@@ -59,8 +59,10 @@ h2 { font-size: 40px; line-height: 1.1; font-weight: 800; color: var(--sun); }
 #grab { position: absolute; z-index: 2; left: 0; top: 0; visibility: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 #grab.ready { visibility: visible; }
 #grab.held { cursor: grabbing; }
-#grab .card { position: absolute; right: 74%; top: 0; transition: opacity .2s; }
-#grab.used .card { opacity: 0; }
+/* The cat talks from the top of its head */
+#grab .say { left: 59%; bottom: calc(100% - 20px); font-size: 17px; opacity: 0; }
+#grab.ready .say { animation: shout 5s infinite; }
+#grab .say::after { content: ""; position: absolute; left: calc(50% - 6px); top: 100%; width: 12px; height: 8px; background: linear-gradient(var(--ink) 0 0) 0 4px / 12px 4px no-repeat, linear-gradient(#fff 0 0) 0 0 / 12px 4px no-repeat; }
 #labels { position: absolute; inset: 0; pointer-events: none; }
 .sign { position: absolute; transform: translateX(-50%); padding: 3px 14px; border: 3px solid var(--peach); background: var(--ink); color: var(--peach); font-size: 16px; line-height: 1.4; font-weight: 700; white-space: nowrap; }
 .card { padding: 4px 12px 5px; border: 3px solid var(--paper); border-top-width: 11px; background: var(--glass); color: #fff; font-size: 16px; line-height: 1.4; font-weight: 700; white-space: nowrap; }
@@ -132,7 +134,7 @@ section:nth-of-type(even) .file { grid-area: 1 / 1; }
 .demos button:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
 .demos img { display: block; width: 100%; height: auto; image-rendering: auto; }
 /* A pixel play sign */
-.demos button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; translate: -50% -50%; background: conic-gradient(var(--ink) 0 0) 16px 12px / 4px 24px no-repeat, conic-gradient(var(--ink) 0 0) 20px 15px / 4px 18px no-repeat, conic-gradient(var(--ink) 0 0) 24px 18px / 4px 12px no-repeat, conic-gradient(var(--ink) 0 0) 28px 21px / 4px 6px no-repeat, var(--sun); }
+.demos button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; translate: -50% -50%; scale: 1.6; box-shadow: 0 0 0 3px var(--ink); background: conic-gradient(var(--ink) 0 0) 16px 12px / 4px 24px no-repeat, conic-gradient(var(--ink) 0 0) 20px 15px / 4px 18px no-repeat, conic-gradient(var(--ink) 0 0) 24px 18px / 4px 12px no-repeat, conic-gradient(var(--ink) 0 0) 28px 21px / 4px 6px no-repeat, var(--sun); }
 #film { width: min(1100px, 94vw, 150vh); margin: auto; padding: 0; color: inherit; overflow: hidden; }
 #film::backdrop { background: #141b40d9; }
 #film .bar { padding-right: 60px; font-size: 18px; min-height: 44px; }
@@ -142,8 +144,8 @@ section:nth-of-type(even) .file { grid-area: 1 / 1; }
 #film-close:hover { background-color: var(--sun); }
 #film-close:focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; }
 
-/* The music button, across from the coffee */
-#radio { position: fixed; z-index: 20; left: max(18px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 68px; height: 68px; padding: 0; border: 4px solid var(--sun); border-radius: 0; background: var(--ink); color: var(--sun); cursor: pointer; }
+/* The music button, small and out of the way */
+#radio { position: fixed; z-index: 20; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 3px solid var(--sun); border-radius: 0; background: var(--ink); color: var(--sun); cursor: pointer; }
 #radio .off { fill: #ff8f8f; }
 #radio[aria-pressed="true"] { background: var(--sun); color: var(--ink); }
 #radio[aria-pressed="true"] .off { display: none; }
@@ -206,8 +208,9 @@ footer .cta { margin: 16px 0 20px; }
   .pets { --u: 3px; }
   .wishing { grid-template-columns: 1fr; justify-items: center; gap: 20px; }
   .coffee { right: 10px; bottom: 10px; }
-  #radio { left: 10px; bottom: 10px; width: 52px; height: 52px; }
-  #radio svg { width: 28px; height: 24px; }
+  .demos button::after { scale: 1; }
+  #grab .say { bottom: calc(100% - 14px); }
+  .prop.card { transform: translate(calc(-50% + var(--x) * var(--u) * .85), calc(-50% + var(--y) * var(--u) * .8)); }
   .coffee i { width: 68px; height: 68px; border-width: 4px; }
   .coffee span { margin-top: -10px; padding: 3px 8px 4px; font-size: 13px; }
   footer { padding-bottom: 112px; }

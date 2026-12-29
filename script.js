@@ -113,28 +113,37 @@ const CAST = [
 // Loose things the saucer picks up. A spot in the beam: across (-1 to 1) and down (0 to 1).
 const THINGS = [{ sheet: "mug", at: [0.62, 0.1] }, { sheet: "laptop", at: [-0.6, 0.55] }];
 const ship = { x: 0, y: 0, home: 0, bump: 0 };
-// Dragging the saucer. It only goes so far, then it springs home. The beam swings after it, and everyone in the beam after that.
-const pull = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, held: false }, grab = $("#grab");
-const chain = [{ el: null }, ...[...document.querySelectorAll(".lifted")].map((el) => ({ el }))].map((c) => ({ ...c, x: 0, y: 0, vx: 0, vy: 0 }));
+// The saucer drifts from side to side, and gives a little when tugged. The beam swings after it, and everyone in the beam after that.
+const pull = { x: 0, y: 0 }, hand = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, held: false }, grab = $("#grab");
+const chain = [$("#ray"), ...document.querySelectorAll(".lifted")].map((el) => ({ el, x: 0, y: 0, vx: 0, vy: 0 }));
 const spring = (o, x, y, k, d, dt) => { o.vx += ((x - o.x) * k - o.vx * d) * dt; o.vy += ((y - o.y) * k - o.vy * d) * dt; o.x += o.vx * dt; o.y += o.vy * dt; };
-const swinging = () => pull.held || [pull, ...chain].some((o) => Math.abs(o.x) + Math.abs(o.y) + Math.abs(o.vx) + Math.abs(o.vy) > 0.2);
+let drift = 0;
 function swing(dt) {
-  if (pull.held) spring(pull, pull.tx, pull.ty, 420, 38, dt); else spring(pull, 0, 0, 70, 10, dt);
+  if (act < CRACK + 1.6) return;
+  // It holds still while someone has hold of it
+  if (!hand.held) drift += dt;
+  if (hand.held) spring(hand, hand.tx, hand.ty, 420, 38, dt); else spring(hand, 0, 0, 70, 10, dt);
+  pull.x = Math.sin(drift * 0.45) * Math.min(18, mid * 0.2) * Math.min(1, drift / 4) + hand.x;
+  pull.y = hand.y;
   chain.forEach((c, i) => {
     const lead = i ? chain[i - 1] : pull;
-    spring(c, lead.x, lead.y * (i ? 1 : 0.8), 110, 15, dt);
-    const still = Math.abs(c.x) + Math.abs(c.y) < 0.1;
-    (c.el || ray).style.translate = still ? "" : `${(c.x * PX).toFixed(1)}px ${c.el ? (c.y * PX).toFixed(1) : 0}px`;
+    spring(c, lead.x, lead.y, 60, 14, dt);
+    // The beam moves in whole art pixels, so both halves of it stay lined up
+    c.el.style.translate = i ? `${(c.x * PX).toFixed(1)}px ${(c.y * PX).toFixed(1)}px` : `${Math.round(c.x) * PX}px`;
   });
 }
 {
-  let from = null;
+  let from = [0, 0];
   // A soft wall: the further out, the less it gives
   const soft = (d, max) => max * Math.tanh(d / PX / max);
-  grab.addEventListener("pointerdown", (e) => { from = [e.clientX - pull.x * PX, e.clientY - pull.y * PX]; pull.tx = pull.x; pull.ty = pull.y; pull.held = true; grab.setPointerCapture(e.pointerId); grab.classList.add("held", "used"); if (!tune.asked) music(true); });
-  grab.addEventListener("pointermove", (e) => { if (!pull.held) return; const dy = e.clientY - from[1]; pull.tx = soft(e.clientX - from[0], Math.min(18, mid * 0.2)); pull.ty = soft(dy, dy < 0 ? 9 : 14); });
-  for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) grab.addEventListener(end, () => { pull.held = false; grab.classList.remove("held"); });
+  grab.addEventListener("pointerdown", (e) => { from = [e.clientX - hand.x * PX, e.clientY - hand.y * PX]; hand.tx = hand.x; hand.ty = hand.y; hand.held = true; grab.setPointerCapture(e.pointerId); grab.classList.add("held"); });
+  grab.addEventListener("pointermove", (e) => { if (hand.held) { hand.tx = soft(e.clientX - from[0], Math.min(10, mid * 0.12)); hand.ty = soft(e.clientY - from[1], 6); } });
+  for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) grab.addEventListener(end, () => { hand.held = false; grab.classList.remove("held"); });
 }
+
+// The driver has opinions
+const LINES = ["Drag me!", "No license. Never asked.", "Nyaaargh!", "Bob tastes like email.", "Moo is not a word.", "I live here now."];
+if (!calm) { let line = 0; const bubble = grab.querySelector(".say"); bubble.addEventListener("animationiteration", () => { bubble.textContent = LINES[++line % LINES.length]; }); }
 
 let crew = [], sparks = [];
 // Seconds since the page opened. The floor holds for a moment, then it does not.
@@ -143,7 +152,10 @@ let act = calm ? Infinity : 0;
 
 const halfMax = () => Math.min(60, mid - 15);
 // How wide the beam is at a height
-const half = (y) => Math.min(halfMax(), 12 + Math.max(0, y - (floor + 46 + pull.y)) * 0.9);
+const half = (y) => {
+  const top = floor + 46 + pull.y, down = Math.max(0, Math.min(1, (y - top) / (H - 6 - top)));
+  return 12 + (halfMax() - 12) * Math.sin((down * Math.PI) / 2);
+};
 const spot = (f) => { const top = floor + 68 + chain[0].y, y = top + (H - 20 - top) * f.at[1]; return [ship.home + f.at[0] * half(y) * 0.8, y]; };
 
 function start() {
@@ -206,10 +218,9 @@ function step(dt, now) {
   act += dt;
   // The saucer hurries in from the side
   const near = Math.max(0, Math.min(1, (act - CRACK - 0.15) / 1.2));
-  swing(dt);
-  const drift = mid + Math.sin(now * 0.6) * 3;
-  ship.home = drift + chain[0].x;
-  ship.x = drift + pull.x + (1 - near) ** 3 * (mid + 40);
+  const sway = mid + Math.sin(now * 0.6) * 3;
+  ship.home = sway + chain[0].x;
+  ship.x = sway + pull.x + (1 - near) ** 3 * (mid + 40);
   if (before < CRACK && act >= CRACK) for (let i = 0; i < 46; i++) sparks.push({ x: mid + (Math.random() - 0.5) * hole * 2, y: floor + 2, vx: (Math.random() - 0.5) * 60, vy: -Math.random() * 55, life: 0.5 + Math.random() * 0.5, color: ["#f3d0b5", "#cb76a4", "#e8dcd0"][i % 3] });
   ship.y = floor + 40 + pull.y + Math.sin(now * 1.7) * 2;
   if (near === 1 && !calm) { grab.classList.add("ready"); grab.style.cssText = `width:${66 * PX}px;height:${36 * PX}px;transform:translate(${Math.round(ship.x - 33) * PX}px,${Math.round(ship.y - 26) * PX}px)`; }
@@ -275,7 +286,7 @@ function paint(now) {
   const top = Math.round(ship.y) + 6;
   for (let y = top; y < H; y++) {
     const f = Math.floor(((y - top) / (H - top)) * 10) / 10, h = Math.round(half(y));
-    R(`rgba(${190 - f * 6},${226 - f * 4},250,${0.62 - f * 0.3})`, ship.x + (mid + chain[0].x - ship.x) * ((y - top) / (H - top)) - h, y, h * 2, 1);
+    R(`rgba(${190 - f * 6},${226 - f * 4},250,${0.62 - f * 0.3})`, ship.x + (mid + Math.round(chain[0].x) - ship.x) * ((y - top) / (H - top)) - h, y, h * 2, 1);
   }
   for (let i = 0; i < 18; i++) { const p = (i * 0.37 + (calm ? 0 : now * 0.2)) % 1, y = H - p * (H - top); R(i % 3 ? "#e2f4ff" : "#ffffff", ship.x + Math.sin(i * 7) * half(y) * 0.85, y, 1, i % 4 ? 1 : 2); }
   v.globalAlpha = 1;
@@ -333,7 +344,6 @@ function buildSky() {
   for (let i = from; i < to; i++) {
     const f = Math.floor(((i - from) / (to - from)) * 16) / 16;
     L(`rgba(184,222,250,${0.32 - f * 0.19})`, m - bw, i, bw * 2, 1);
-    L(`rgba(230,244,255,${0.2 - f * 0.12})`, m - bw, i, 1, 1); L(`rgba(230,244,255,${0.2 - f * 0.12})`, m + bw - 1, i, 1, 1);
   }
   buildClouds(w, h, to, y);
 }
@@ -497,8 +507,9 @@ loadArt.then(() => {
   requestAnimationFrame(function tick(ms) {
     const dt = Math.min(0.05, (ms - last) / 1000);
     last = ms;
+    swing(dt);
     // Opened halfway down the page, the floor still has to break
-    if (seen || act < CRACK + 0.5 || swinging()) { clock += dt; step(dt, clock); paint(clock); }
+    if (seen || act < CRACK + 0.5) { clock += dt; step(dt, clock); paint(clock); }
     requestAnimationFrame(tick);
   });
 });
@@ -529,20 +540,22 @@ function playBeats(ctx, out, from, to, zero) {
     each(ODE.bass, (at, f, long) => beep(ctx, out, "triangle", f, at, long, 0.13));
   }
 }
-const tune = { ctx: null, on: false, asked: false, next: 0, zero: 0, timer: 0 }, radio = $("#radio");
+// On unless someone turned it off. Browsers stay silent until the first click, tap or key, so that is when it starts.
+const radio = $("#radio"), kept = { get: () => { try { return localStorage.getItem("music"); } catch { return null; } }, set: (v) => { try { localStorage.setItem("music", v); } catch { /* private window */ } } };
+const tune = { ctx: null, on: kept.get() !== "off", next: 0, zero: 0 };
 function pump() {
+  if (tune.ctx.state !== "running") return;
   const to = (tune.ctx.currentTime + 0.4 - tune.zero) / BEAT;
   if (to > tune.next) { playBeats(tune.ctx, tune.ctx.destination, tune.next, to, tune.zero); tune.next = to; }
 }
 // Holding the clock holds the music, so it picks up where it left off
-const hush = () => { if (!tune.ctx) return; const go = tune.on && !document.hidden && !$("#film").open; if (go) tune.ctx.resume(); else tune.ctx.suspend(); };
-function music(on) {
-  tune.on = on; tune.asked = true;
-  radio.setAttribute("aria-pressed", on);
-  if (on && !tune.ctx) { tune.ctx = new AudioContext(); tune.zero = tune.ctx.currentTime + 0.08; tune.timer = setInterval(pump, 120); pump(); }
-  hush();
+function hush() {
+  if (tune.on && !tune.ctx) { tune.ctx = new AudioContext(); tune.zero = tune.ctx.currentTime + 0.08; tune.ctx.addEventListener("statechange", pump); setInterval(pump, 120); }
+  if (tune.on && !document.hidden && !$("#film").open) tune.ctx.resume().catch(() => {}); else tune.ctx?.suspend();
 }
-radio.addEventListener("click", () => music(!tune.on));
+radio.setAttribute("aria-pressed", tune.on);
+radio.addEventListener("click", () => { tune.on = !tune.on; kept.set(tune.on ? "on" : "off"); radio.setAttribute("aria-pressed", tune.on); hush(); });
+for (const first of ["pointerdown", "pointerup", "keydown"]) document.addEventListener(first, (e) => { if (tune.on && tune.ctx?.state !== "running" && !radio.contains(e.target)) hush(); });
 document.addEventListener("visibilitychange", hush);
 
 // The films open large, with sound, only when asked for
