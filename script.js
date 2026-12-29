@@ -1,14 +1,6 @@
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (q) => document.querySelector(q);
 
-// Paste the Chrome Web Store address here once the extension is approved. Both buttons switch on by themselves.
-const STORE = "";
-if (STORE) for (const a of document.querySelectorAll(".cta")) { a.href = STORE; a.textContent = "Add to Chrome"; }
-
-// The support page (Buy Me a Coffee, Ko-fi, ...). Paste its address here and the footer invitation appears.
-const SUPPORT = "";
-if (SUPPORT) { document.querySelector(".tip a").href = SUPPORT; document.querySelector(".tip").hidden = false; }
-
 // ---------- Art ----------
 
 const art = {};
