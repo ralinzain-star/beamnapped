@@ -4,7 +4,9 @@
 
 Your boss sent a message. Abduct it.
 
-Beamnapped is a free Chrome extension that puts a tiny UFO on any web page. Drag it over whatever is ruining your day and a cat beams it up. You can have it all back later, if you must.
+Tired of staring at things that ruin your day? Summon a tiny UFO, let the cat inside beam them straight off the webpage, and enjoy the peace. You can always return them later, if you must.
+
+Beamnapped is a free Chrome extension.
 
 Alice only wanted to send Bob a message. There was a cat in the middle. Now it is abducting the entire office.
 
